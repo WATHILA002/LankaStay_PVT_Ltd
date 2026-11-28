@@ -3,25 +3,40 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 
 const DESTINATIONS = [
-  { name: 'Anuradhapura' },
-  { name: 'Sigiriya' },
-  { name: 'Ella' },
-  { name: 'Nuwara Eliya' },
-  { name: 'Colombo' },
-  { name: 'Galle' },
-  { name: 'Kandy' },
-  { name: 'Yala' },
-  { name: 'others' }
+  { name: "Adam's Peak (Sri Pada)", durationHours: 8.5, effort: 'high', region: 'Hill Country' },
+  { name: 'Anuradhapura', durationHours: 4.5, effort: 'medium', region: 'Cultural Triangle' },
+  { name: 'Sigiriya', durationHours: 4.5, effort: 'medium', region: 'Cultural Triangle' },
+  { name: 'Ella', durationHours: 4.0, effort: 'medium', region: 'Hill Country' },
+  { name: 'Nuwara Eliya', durationHours: 3.5, effort: 'low', region: 'Hill Country' },
+  { name: 'Colombo', durationHours: 3.0, effort: 'low', region: 'West Coast' },
+  { name: 'Galle', durationHours: 3.5, effort: 'low', region: 'South Coast' },
+  { name: 'Kandy', durationHours: 3.5, effort: 'low', region: 'Hill Country' },
+  { name: 'Yala', durationHours: 5.0, effort: 'medium', region: 'South / Safari' },
+  { name: 'others', durationHours: 3.0, effort: 'low', region: 'Custom' }
 ];
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DEST_META = Object.fromEntries(DESTINATIONS.map((d) => [d.name, d]));
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
 const GOOD = {
-  'Colombo': [12, 1, 2, 3], 'Galle': [12, 1, 2, 3, 4], 'Kandy': [1, 2, 3, 4, 8, 9], 'Sigiriya': [1, 2, 3, 4, 5, 6, 7, 8, 9],
-  'Anuradhapura': [1, 2, 3, 4, 5, 6, 7, 8, 9], 'Ella': [1, 2, 3, 4, 8, 9], 'Nuwara Eliya': [2, 3, 4, 8], 'Yala': [2, 3, 4, 5, 6, 7]
+  "Adam's Peak (Sri Pada)": [12, 1, 2, 3, 4, 5],
+  'Colombo': [12, 1, 2, 3],
+  'Galle': [12, 1, 2, 3, 4],
+  'Kandy': [1, 2, 3, 4, 8, 9],
+  'Sigiriya': [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  'Anuradhapura': [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  'Ella': [1, 2, 3, 4, 8, 9],
+  'Nuwara Eliya': [2, 3, 4, 8],
+  'Yala': [2, 3, 4, 5, 6, 7]
 };
 
 const BLURB = {
+  "Adam's Peak (Sri Pada)":
+    'Sacred sunrise climb (5,500+ steps). Start early (around 2:00 AM) and keep the rest of the day light for recovery.',
   'Anuradhapura': 'Explore the ancient sacred city: Ruwanwelisaya and the Sri Maha Bodhi tree.',
   'Sigiriya': 'Climb the Lion Rock fortress and enjoy a village tour nearby.',
   'Ella': 'Nine Arch Bridge, Little Adam’s Peak and a scenic hill-country train ride.',
@@ -32,10 +47,120 @@ const BLURB = {
   'Yala': 'Morning and evening jeep safaris for leopards and elephants.'
 };
 
+function getActivityMeta(destName, hasHikingAct) {
+  const base = DEST_META[destName] || { durationHours: 3.0, effort: 'low', region: 'Sri Lanka' };
+  const isAdamsPeak = destName.toLowerCase().includes("adam's peak") || destName.toLowerCase().includes('sri pada');
+
+  if (isAdamsPeak) {
+    return {
+      name: destName,
+      durationHours: 8.5,
+      effort: 'high',
+      region: 'Hill Country',
+      pacingNote: 'Dedicated trek day: early start, 5,500+ steps & post-climb recovery.'
+    };
+  }
+
+  const extra = hasHikingAct && base.effort === 'low' ? 1.0 : 0;
+  return {
+    name: destName,
+    durationHours: base.durationHours + extra,
+    effort: base.effort,
+    region: base.region,
+    pacingNote:
+      base.effort === 'medium'
+        ? 'Active sightseeing (4–5 hrs); pair with light stops or rest.'
+        : 'Relaxed sightseeing (3–4 hrs); easy to combine with nearby stops.'
+  };
+}
+
+function buildSmartItinerary(dests, daysCount, hasHikingAct) {
+  const safeDays = Math.max(1, Number(daysCount) || 1);
+  const dailyBudget = 9.0; // Realistic active day budget in hours
+
+  const enriched = dests.map((d) => getActivityMeta(d, hasHikingAct));
+  const heavyItems = enriched.filter((item) => item.effort === 'high' || item.durationHours >= 7);
+  const standardItems = enriched.filter((item) => !(item.effort === 'high' || item.durationHours >= 7));
+
+  const dayBuckets = Array.from({ length: safeDays }, (_, idx) => ({
+    dayNumber: idx + 1,
+    items: [],
+    usedHours: 0,
+    hasHeavy: false,
+    pacingLabel: 'Balanced day'
+  }));
+
+  const overflowItems = [];
+
+  // 1. Schedule heavy/long treks (like Adam's Peak) on dedicated days first
+  let heavyCursor = 0;
+  for (const item of heavyItems) {
+    if (heavyCursor < safeDays) {
+      const bucket = dayBuckets[heavyCursor];
+      bucket.items.push(item);
+      bucket.usedHours = Number((bucket.usedHours + item.durationHours).toFixed(1));
+      bucket.hasHeavy = true;
+      bucket.pacingLabel = 'Heavy Trek & Recovery Day';
+      heavyCursor += 1;
+    } else {
+      overflowItems.push(item);
+    }
+  }
+
+  // 2. Fit remaining destinations by time budget & effort without overloading heavy trek days
+  for (const item of standardItems) {
+    const sorted = [...dayBuckets].sort(
+      (a, b) => (a.hasHeavy ? 1 : 0) - (b.hasHeavy ? 1 : 0) || a.usedHours - b.usedHours
+    );
+
+    const target = sorted.find((bucket) => {
+      const maxForBucket = bucket.hasHeavy ? 10.5 : dailyBudget;
+      const alreadyHasHeavyOrMedium = bucket.hasHeavy && item.effort === 'medium';
+      return !alreadyHasHeavyOrMedium && bucket.usedHours + item.durationHours <= maxForBucket;
+    });
+
+    if (target) {
+      target.items.push(item);
+      target.usedHours = Number((target.usedHours + item.durationHours).toFixed(1));
+      if (!target.hasHeavy) {
+        target.pacingLabel = target.usedHours >= 7 ? 'Full Sightseeing Day' : 'Light / Easy Day';
+      }
+    } else {
+      overflowItems.push(item);
+    }
+  }
+
+  const itinerary = dayBuckets.map((b) => {
+    const titles = b.items.map((x) => x.name);
+    const primaryNote = b.items[0]?.pacingNote || 'Flexible travel day.';
+    const blurbText =
+      b.items.length > 0
+        ? b.items
+            .map((x) => `${x.name} (${x.durationHours}h): ${BLURB[x.name] || `Explore ${x.name}.`}`)
+            .join(' ')
+        : 'Open buffer / rest day to keep travel pace comfortable.';
+
+    return {
+      day: `Day ${b.dayNumber}`,
+      title: titles.length ? `${titles.join(' + ')} (${b.usedHours}h est.)` : 'Rest & Recovery Buffer',
+      pacing: b.pacingLabel,
+      note: primaryNote,
+      details: blurbText
+    };
+  });
+
+  const recommendedDays = Math.max(
+    safeDays,
+    safeDays + (overflowItems.length > 0 ? Math.ceil(overflowItems.length / 2) : 0)
+  );
+
+  return { itinerary, overflowItems, recommendedDays };
+}
+
 export default function Planner() {
   const [step, setStep] = useState(1);
   const [sixMode, setSixMode] = useState('summary');
-  
+
   const [state, setState] = useState({
     style: '', who: '', type: '', name: '', email: '', phone: '', country: '+94',
     dests: [], start: null, end: null,
@@ -53,7 +178,8 @@ export default function Planner() {
   const [subscribing, setSubscribing] = useState(false);
 
   // Calendar view state
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
 
   const goTo = (n) => {
@@ -95,95 +221,128 @@ export default function Planner() {
     goTo(step - 1);
   };
 
-  const fmt = (d) => d ? `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}` : '';
+  const fmt = (d) => (d ? `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}` : '');
 
   const pickDate = (d) => {
     if (!state.start || state.end || d < state.start) {
-      setState(prev => ({ ...prev, start: d, end: null }));
+      setState((prev) => ({ ...prev, start: d, end: null }));
     } else {
-      setState(prev => ({ ...prev, end: d }));
+      setState((prev) => ({ ...prev, end: d }));
     }
-    setErrors(prev => ({ ...prev, dates: '' }));
+    setErrors((prev) => ({ ...prev, dates: '' }));
   };
 
   const toggleDest = (name) => {
-    setState(prev => {
+    setState((prev) => {
       const exists = prev.dests.includes(name);
       return {
         ...prev,
-        dests: exists ? prev.dests.filter(d => d !== name) : [...prev.dests, name]
+        dests: exists ? prev.dests.filter((d) => d !== name) : [...prev.dests, name]
       };
     });
-    setErrors(prev => ({ ...prev, dest: '' }));
+    setErrors((prev) => ({ ...prev, dest: '' }));
   };
 
   const toggleChip = (field, val) => {
-    setState(prev => {
+    setState((prev) => {
       const list = prev[field];
       const exists = list.includes(val);
       return {
         ...prev,
-        [field]: exists ? list.filter(v => v !== val) : [...list, val]
+        [field]: exists ? list.filter((v) => v !== val) : [...list, val]
       };
     });
   };
 
-  const nightsBetween = () => state.start && state.end ? Math.max(1, Math.round((state.end - state.start) / 86400000)) : 1;
+  const nightsBetween = () =>
+    state.start && state.end ? Math.max(1, Math.round((state.end - state.start) / 86400000)) : 1;
+
+  const tripDaysCount = () => Math.max(1, nightsBetween());
 
   const runPrediction = () => {
     setSixMode('loading');
     setTimeout(() => {
       const nights = nightsBetween();
+      const daysCount = tripDaysCount();
+      const hasHikingAct = state.acts.includes('Hiking');
+
       const base = { 'Mid-Range': 85, 'Luxury': 220, 'Boutique': 140 }[state.tier] || 100;
       const pp = nights * base + state.dests.length * 35 + state.acts.length * 25;
       const total = pp * state.adults + pp * 0.6 * state.children;
       const month = state.start ? state.start.getMonth() + 1 : 1;
-      
+
+      const { itinerary, overflowItems, recommendedDays } = buildSmartItinerary(
+        state.dests,
+        daysCount,
+        hasHikingAct
+      );
+
       let score = state.budget >= pp ? Math.min(92, 72 + (state.budget / pp - 1) * 30) : 72 * (state.budget / pp);
-      let notes = [], wet = [];
-      state.dests.forEach(d => { if (GOOD[d] && !GOOD[d].includes(month)) wet.push(d); });
+      const notes = [];
+      const wet = [];
+
+      state.dests.forEach((d) => {
+        if (GOOD[d] && !GOOD[d].includes(month)) wet.push(d);
+      });
+
       score -= wet.length * 6;
-      if (wet.length) notes.push(`Expect showers in ${wet.join(', ')} around your travel dates. Pack a light rain jacket.`);
-      if (state.budget < pp) notes.push('Your budget is below the estimated cost. Consider fewer nights or a Mid-Range tier.');
-      if (state.children > 0) notes.push('Travelling with children: we will prefer family rooms and shorter drives.');
-      
+      score -= overflowItems.length * 8;
+
+      if (wet.length) {
+        notes.push(`Expect showers in ${wet.join(', ')} around your travel dates. Pack a light rain jacket.`);
+      }
+      if (state.dests.some((d) => d.toLowerCase().includes("adam's peak") || d.toLowerCase().includes('sri pada'))) {
+        notes.push(
+          "Adam's Peak (Sri Pada) requires a late-night/early-morning climb (8.5 hrs total) and recovery—we avoid stacking 3 stops on climb day."
+        );
+      }
+      if (overflowItems.length > 0) {
+        notes.push(
+          `${overflowItems.map((o) => o.name).join(', ')} could not fit comfortably within ${daysCount} day(s) without rushing. Consider expanding to ${recommendedDays} days.`
+        );
+      }
+      if (state.budget < pp) {
+        notes.push('Your budget is below the estimated cost. Consider fewer nights or a Mid-Range tier.');
+      }
+      if (state.children > 0) {
+        notes.push('Travelling with children: we will prefer family rooms, shorter drives, and rest buffers.');
+      }
+
       const hops = Math.max(0, state.dests.length - 1);
       score = Math.max(20, Math.min(96, Math.round(score - hops * 1.5)));
 
-      const perDest = Math.max(1, Math.floor(nights / state.dests.length));
-      let day = 1;
-      const itin = state.dests.map((d, i) => {
-        const n = i === state.dests.length - 1 ? Math.max(1, nights - perDest * i) : perDest;
-        const from = day; day += n;
-        return { day: n > 1 ? `Days ${from}–${from + n - 1}` : `Day ${from}`, title: d, details: BLURB[d] || `Enjoy the best of ${d}.` };
-      });
-
-      const hotels = state.dests.slice(0, 4).map(d => ({ name: `${state.tier} stay in ${d}`, location: d, price_per_night_usd: Math.round(base * 1.4) }));
+      const hotels = state.dests.slice(0, 4).map((d) => ({
+        name: `${state.tier} stay in ${d}`,
+        location: d,
+        price_per_night_usd: Math.round(base * 1.4)
+      }));
 
       setPrediction({
         fit_score: score,
         predicted_cost_usd_per_person: pp,
-        cost_low: pp * 0.88, cost_high: pp * 1.12,
+        cost_low: pp * 0.88,
+        cost_high: pp * 1.12,
         total_cost_usd: total,
         best_season: wet.length ? 'Dec – Mar' : 'Your dates',
         weather: wet.length ? 'Some wet weather likely' : 'Mostly favourable',
         travel_hours: Math.round(hops * 2.8 * 10) / 10,
-        summary: `A ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, covering ${state.dests.join(', ')}.`,
+        summary: `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, paced across ${state.dests.join(', ')}.`,
         hotels,
-        itinerary: itin,
-        notes: notes.length ? notes : ['Your plan looks well balanced for the season and budget.'],
-        source: 'demo'
+        itinerary,
+        overflow: overflowItems.map((o) => o.name),
+        recommendedDays,
+        notes: notes.length ? notes : ['Your plan looks well balanced for the season, effort level, and budget.'],
+        source: 'smart-engine'
       });
       setSixMode('result');
-    }, 1400);
+    }, 900);
   };
 
   const handleSubmit = async () => {
     const quote = { ...state, prediction, created_at: new Date().toISOString() };
-    try { 
-      localStorage.setItem('lankaGoLastQuote', JSON.stringify(quote)); 
-      
-      // Save prediction to Supabase database
+    try {
+      localStorage.setItem('lankaGoLastQuote', JSON.stringify(quote));
+
       await supabase.from('planner_predictions').insert([
         {
           user_name: state.name,
@@ -228,7 +387,7 @@ export default function Planner() {
 
       <div className="planner-wrapper">
         <div className="plan-progress" id="progress">
-          {[1, 2, 3, 4, 5, 6].map(i => (
+          {[1, 2, 3, 4, 5, 6].map((i) => (
             <span key={i} className={i < step ? 'done' : (i === step ? 'now' : '')}></span>
           ))}
         </div>
@@ -245,7 +404,7 @@ export default function Planner() {
             <div className="plan-section">
               <label className="plan-lbl" data-i18n="what_planning">What are you planning?<b className="plan-req"></b></label>
               <div className="plan-types" id="types">
-                {['Tailor-Made', 'Honeymoon', 'Family', 'Group', 'MICE'].map(v => {
+                {['Tailor-Made', 'Honeymoon', 'Family', 'Group', 'MICE'].map((v) => {
                   const isStyle = ['Tailor-Made', 'Honeymoon'].includes(v);
                   const sel = isStyle ? state.style === v : state.who === v;
                   return (
@@ -256,11 +415,11 @@ export default function Planner() {
                       onClick={() => {
                         const g = isStyle ? 'style' : 'who';
                         const newVal = sel ? '' : v;
-                        setState(prev => {
+                        setState((prev) => {
                           const updated = { ...prev, [g]: newVal };
                           return { ...updated, type: [updated.style, updated.who].filter(Boolean).join(' ') };
                         });
-                        setErrors(prev => ({ ...prev, type: '' }));
+                        setErrors((prev) => ({ ...prev, type: '' }));
                       }}
                     >
                       {v === 'Tailor-Made' && <i className="fa-regular fa-pen-to-square"></i>}
@@ -284,7 +443,7 @@ export default function Planner() {
                 type="text"
                 placeholder="e.g. John Doe"
                 value={state.name}
-                onChange={e => setState({ ...state, name: e.target.value })}
+                onChange={(e) => setState({ ...state, name: e.target.value })}
               />
               <p className="plan-err">{errors.name}</p>
 
@@ -295,7 +454,7 @@ export default function Planner() {
                 type="email"
                 placeholder="e.g. john@example.com"
                 value={state.email}
-                onChange={e => setState({ ...state, email: e.target.value })}
+                onChange={(e) => setState({ ...state, email: e.target.value })}
               />
               <p className="plan-err">{errors.email}</p>
 
@@ -304,7 +463,7 @@ export default function Planner() {
                 <select
                   className="plan-field plan-cc"
                   value={state.country}
-                  onChange={e => setState({ ...state, country: e.target.value })}
+                  onChange={(e) => setState({ ...state, country: e.target.value })}
                 >
                   <option value="+94">🇱🇰 +94 - Sri Lanka</option>
                   <option value="+1">🇺🇸 +1 - USA / Canada</option>
@@ -317,7 +476,7 @@ export default function Planner() {
                   className={`plan-field ${errors.phone ? 'bad' : ''}`}
                   placeholder="77 123 4567"
                   value={state.phone}
-                  onChange={e => setState({ ...state, phone: e.target.value })}
+                  onChange={(e) => setState({ ...state, phone: e.target.value })}
                 />
               </div>
               <p className="plan-err">{errors.phone}</p>
@@ -334,11 +493,13 @@ export default function Planner() {
           <div className="plan-card">
             <div className="plan-card-header">
               <h2 className="plan-title" data-i18n="select_dest1">Select Destinations</h2>
-              <p className="plan-sub" data-i18n="dest_sub1">Where would you like to travel? Select all the destinations you wish to visit in Sri Lanka.</p>
+              <p className="plan-sub" data-i18n="dest_sub1">
+                Choose your stops. Heavy climbs like Adam&apos;s Peak (8.5h) are automatically scheduled with realistic daily pacing.
+              </p>
             </div>
 
             <div className="plan-dest-grid">
-              {DESTINATIONS.map(d => {
+              {DESTINATIONS.map((d) => {
                 const sel = state.dests.includes(d.name);
                 return (
                   <button
@@ -390,7 +551,7 @@ export default function Planner() {
               {(() => {
                 const first = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1).getDay();
                 const count = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
-                let days = [];
+                const days = [];
                 for (let e = 0; e < first; e++) {
                   days.push(<span key={`empty-${e}`} className="plan-day empty"></span>);
                 }
@@ -428,12 +589,12 @@ export default function Planner() {
 
             <div className="plan-section">
               <label className="plan-lbl" htmlFor="adults">Number of Adults</label>
-              <select className="plan-field" value={state.adults} onChange={e => setState({ ...state, adults: Number(e.target.value) })}>
+              <select className="plan-field" value={state.adults} onChange={(e) => setState({ ...state, adults: Number(e.target.value) })}>
                 {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
               </select>
 
               <label className="plan-lbl" htmlFor="children">Number of Children</label>
-              <select className="plan-field" value={state.children} onChange={e => setState({ ...state, children: Number(e.target.value) })}>
+              <select className="plan-field" value={state.children} onChange={(e) => setState({ ...state, children: Number(e.target.value) })}>
                 {[...Array(9)].map((_, i) => <option key={i} value={i}>{i}</option>)}
               </select>
             </div>
@@ -456,7 +617,7 @@ export default function Planner() {
             <div className="plan-section">
               <h3 className="plan-card-title" data-i18n="estimated_budget">Estimated Budget</h3>
               <p className="plan-budget-val">${state.budget} <small>per person</small></p>
-              <input type="range" min="500" max="8000" step="100" value={state.budget} onChange={e => setState({ ...state, budget: Number(e.target.value) })} />
+              <input type="range" min="500" max="8000" step="100" value={state.budget} onChange={(e) => setState({ ...state, budget: Number(e.target.value) })} />
               <div className="plan-range-labels">
                 <span data-i18n="under_500">Under $500</span>
                 <span data-i18n="approximate_budget">Approximate Budget</span>
@@ -469,7 +630,7 @@ export default function Planner() {
             <div className="plan-section">
               <h3 className="plan-card-title" data-i18n="budget_tier">Budget Tier</h3>
               <div className="plan-radios">
-                {['Mid-Range', 'Luxury', 'Boutique'].map(tier => (
+                {['Mid-Range', 'Luxury', 'Boutique'].map((tier) => (
                   <label key={tier}>
                     <input type="radio" name="tier" value={tier} checked={state.tier === tier} onChange={() => setState({ ...state, tier })} />
                     <i></i>{tier}
@@ -496,7 +657,7 @@ export default function Planner() {
             <div className="plan-section">
               <h3 className="plan_card">Accommodation Type</h3>
               <div className="plan-chips">
-                {['Hotels', 'Resorts', 'Villas', 'Camping'].map(v => (
+                {['Hotels', 'Resorts', 'Villas', 'Camping'].map((v) => (
                   <button key={v} type="button" className={`plan-chip ${state.stays.includes(v) ? 'sel' : ''}`} onClick={() => toggleChip('stays', v)}>{v}</button>
                 ))}
               </div>
@@ -512,7 +673,7 @@ export default function Planner() {
                   { v: 'Beach & Surf', icon: 'umbrella-beach' },
                   { v: 'Culinary Experiences', icon: 'utensils' },
                   { v: 'Tea Trails', icon: 'mug-hot' }
-                ].map(act => (
+                ].map((act) => (
                   <button key={act.v} type="button" className={`plan-chip plan-pill ${state.acts.includes(act.v) ? 'sel' : ''}`} onClick={() => toggleChip('acts', act.v)}>
                     <i className={`fa-solid fa-${act.icon}`}></i>{act.v}
                   </button>
@@ -522,7 +683,7 @@ export default function Planner() {
 
             <div className="plan-section">
               <h3 className="plan-card-title" data-i18n="special_requests">Special Requests</h3>
-              <textarea className="plan-field" rows="4" placeholder="Mention dietary preferences, accessibility needs..." value={state.requests} onChange={e => setState({ ...state, requests: e.target.value })}></textarea>
+              <textarea className="plan-field" rows="4" placeholder="Mention dietary preferences, accessibility needs..." value={state.requests} onChange={(e) => setState({ ...state, requests: e.target.value })}></textarea>
             </div>
 
             <div className="plan-btn-row">
@@ -558,14 +719,14 @@ export default function Planner() {
             <div className="plan-card plan-center">
               <div className="plan-spinner"></div>
               <h2 className="plan-title big" data-i18n="analysing_trip">Analysing your trip…</h2>
-              <p className="plan-note" data-i18n="ai_model_checking">Our AI model is checking weather conditions, budget alignment, and optimal route distances.</p>
+              <p className="plan-note" data-i18n="ai_model_checking">Our smart engine is checking trek effort, time budgets, weather conditions, and route pacing.</p>
             </div>
           )}
 
           {sixMode === 'result' && prediction && (
             <div>
               <h2 className="plan-title big" data-i18n="your_trip_prediction">Your Trip Prediction</h2>
-              <p className="plan-src">{prediction.source === 'demo' ? 'Demo estimate' : 'Live prediction'}</p>
+              <p className="plan-src">{prediction.source === 'smart-engine' ? 'Effort- & time-aware schedule' : 'Live prediction'}</p>
 
               <div className="plan-card plan-score-card">
                 <div className="plan-ring" style={{ '--p': Math.round(prediction.fit_score) }}>
@@ -573,7 +734,7 @@ export default function Planner() {
                 </div>
                 <div className="plan-score-info">
                   <h3>{prediction.fit_score >= 80 ? 'Excellent match' : 'Good match'}</h3>
-                  <p data-i18n="plan_fit_note">Your plan fits the season, budget and route well.</p>
+                  <p data-i18n="plan_fit_note">Your plan is evaluated for trek effort, season, budget, and daily pacing.</p>
                 </div>
               </div>
 
@@ -587,6 +748,20 @@ export default function Planner() {
               <div className="plan-card">
                 <h3 className="plan-card-title">About your trip</h3>
                 <p className="plan-desc">{prediction.summary}</p>
+                {prediction.overflow?.length > 0 && (
+                  <p className="plan-err" style={{ marginTop: '8px' }}>
+                    Unscheduled stops for this duration: <b>{prediction.overflow.join(', ')}</b>. Recommended trip length: <b>{prediction.recommendedDays} days</b>.
+                  </p>
+                )}
+              </div>
+
+              <div className="plan-card">
+                <h3 className="plan-card-title">Pacing &amp; travel notes</h3>
+                <ul className="plan-itin">
+                  {prediction.notes.map((n, i) => (
+                    <li key={i}><p>{n}</p></li>
+                  ))}
+                </ul>
               </div>
 
               <div className="plan-card">
@@ -600,10 +775,14 @@ export default function Planner() {
               </div>
 
               <div className="plan-card">
-                <h3 className="plan-card-title">Suggested itinerary</h3>
+                <h3 className="plan-card-title">Intelligent day-by-day itinerary</h3>
                 <ol className="plan-itin">
                   {prediction.itinerary.map((d, i) => (
-                    <li key={i}><b>{d.day} · {d.title}</b><p>{d.details}</p></li>
+                    <li key={i}>
+                      <b>{d.day} · {d.title}</b>
+                      <div style={{ fontSize: '0.85em', opacity: 0.85 }}>{d.pacing} — {d.note}</div>
+                      <p>{d.details}</p>
+                    </li>
                   ))}
                 </ol>
               </div>
@@ -625,16 +804,16 @@ export default function Planner() {
       </div>
 
       {/* Edge-to-Edge Footer */}
-      <footer 
-        className="app-footer" 
-        style={{ 
-          marginBottom: 0, 
-          paddingBottom: '20px', 
+      <footer
+        className="app-footer"
+        style={{
+          marginBottom: 0,
+          paddingBottom: '20px',
           width: 'calc(100% + 32px)',
           marginLeft: '-16px',
           marginRight: '-16px',
           boxSizing: 'border-box',
-          marginTop: '40px',
+          marginTop: '40px'
         }}
       >
         <div className="fotter-brand-section">
@@ -739,47 +918,45 @@ export default function Planner() {
         <div className="footer-block">
           <h3 className="footer-heading">OUR OFFICE</h3>
           <ul className="footer-contact-list">
-          <ul className="footer-contact-list">
-           <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
-             <span>Hotline: +94 85 345 3454</span>
-           </li>
-            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+            <li>
+              <i className="fa-solid fa-phone"></i>
+              <span>Hotline: +94 85 345 3454</span>
+            </li>
+            <li>
+              <i className="fa-solid fa-phone-volume"></i>
               <span>General: +94 11 478 6784</span>
-           </li>
-            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+            </li>
+            <li>
+              <i className="fa-solid fa-whatsapp"></i>
               <span>Chat On WhatsApp</span>
-           </li>
-            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+            </li>
+            <li>
+              <i className="fa-solid fa-envelope"></i>
               <span>info@lankastay.com</span>
-           </li>
-            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
-              <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Sri Lanka</span>
-              </li>
-              </ul>
-            </ul>
-           </div>
+            </li>
+            <li>
+              <i className="fa-solid fa-location-dot"></i>
+              <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Colombo3, Sri Lanka</span>
+            </li>
+          </ul>
+        </div>
 
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>
           <form className="newsletter-form" onSubmit={handleSubscribeSubmit}>
-            <input 
-              type="text" 
-              placeholder="Your Name" 
-              value={subscriberName} 
-              onChange={(e) => setSubscriberName(e.target.value)} 
-              required 
+            <input
+              type="text"
+              placeholder="Your Name"
+              value={subscriberName}
+              onChange={(e) => setSubscriberName(e.target.value)}
+              required
             />
-            <input 
-              type="email" 
-              placeholder="Your Email" 
-              value={subscriberEmail} 
-              onChange={(e) => setSubscriberEmail(e.target.value)} 
-              required 
+            <input
+              type="email"
+              placeholder="Your Email"
+              value={subscriberEmail}
+              onChange={(e) => setSubscriberEmail(e.target.value)}
+              required
             />
             <button type="submit" disabled={subscribing}>
               {subscribing ? 'Subscribing...' : 'Subscribe Now'}
@@ -797,9 +974,6 @@ export default function Planner() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }
