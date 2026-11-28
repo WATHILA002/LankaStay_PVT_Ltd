@@ -739,28 +739,30 @@ export default function Planner() {
         <div className="footer-block">
           <h3 className="footer-heading">OUR OFFICE</h3>
           <ul className="footer-contact-list">
-            <li>
-              <i className="fa-solid fa-phone"></i>
-              <span>Hotline: +94 85 345 3454</span>
-            </li>
-            <li>
-              <i className="fa-solid fa-phone-volume"></i>
+          <ul className="footer-contact-list">
+           <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+            <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+             <span>Hotline: +94 85 345 3454</span>
+           </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+             <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>General: +94 11 478 6784</span>
-            </li>
-            <li>
-              <i className="fa-solid fa-whatsapp"></i>
+           </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+             <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Chat On WhatsApp</span>
-            </li>
-            <li>
-              <i className="fa-solid fa-envelope"></i>
+           </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+             <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>info@lankastay.com</span>
-            </li>
-            <li>
-              <i className="fa-solid fa-location-dot"></i>
-              <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Colombo3, Sri Lanka</span>
-            </li>
-          </ul>
-        </div>
+           </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+             <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Sri Lanka</span>
+              </li>
+              </ul>
+            </ul>
+           </div>
 
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>

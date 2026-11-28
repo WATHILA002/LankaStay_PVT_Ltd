@@ -6174,6 +6174,7 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
 .app.dark-mode main.place-detail-box-page a[style*="background: rgb(15, 23, 42)"] i { color: #14100a !important; }
 
 
+
 /* signed-in header */
 .app.dark-mode main.screen section.me[style] {
   background: linear-gradient(160deg, #141a1e 0%, #0b0f12 100%) !important;
