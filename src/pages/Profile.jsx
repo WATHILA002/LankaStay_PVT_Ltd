@@ -943,6 +943,9 @@ export default function Profile() {
           </div>
         </div>
       </footer>
+      <br></br>
+      <br></br>
+      <br></br>
     </main>
   );
 }

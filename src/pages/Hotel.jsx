@@ -663,6 +663,9 @@ export default function Hotel() {
           </div>
         </div>
       </footer>
+      <br></br>
+      <br></br>
+      <br></br>
     </main>
   );
 }

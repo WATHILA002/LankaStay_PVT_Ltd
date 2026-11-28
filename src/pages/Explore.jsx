@@ -385,6 +385,9 @@ export default function Explore() {
           </div>
         </div>
       </footer>
+      <br></br>
+      <br></br>
+      <br></br>
     </main>
   );
 }

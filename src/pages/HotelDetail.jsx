@@ -811,6 +811,9 @@ export default function HotelDetail() {
           </div>
         </div>
       </footer>
+      <br></br>
+      <br></br>
+      <br></br>
     </main>
   );
 }
