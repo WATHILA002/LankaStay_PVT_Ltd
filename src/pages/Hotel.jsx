@@ -555,7 +555,7 @@ export default function Hotel() {
             <li><a href="#"><span data-i18n="l8">Blog</span></a></li>
             <li><a href="#"><span data-i18n="l9">Careers</span></a></li>
             <li><a href="#"><span data-i18n="l10">Our Partners</span></a></li>
-            <li><a href="#"><span data-i18n="l11">pay-fee-PVT-Ltd</span></a></li>
+            <li><a href="#"><span data-i18n="l11">Pay-fee-PVT-Ltd</span></a></li>
             <li><a href="#"><span data-i18n="l12">Faq</span></a></li>
             <li><a href="#"><span data-i18n="l13">About Us</span></a></li>
             <li><a href="#"><span data-i18n="l14">Contact Us</span></a></li>
