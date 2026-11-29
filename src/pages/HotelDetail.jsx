@@ -66,6 +66,11 @@ const hotelsData = [
   }
 ];
 
+const monthsList = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
 const countryCodes = [
   { name: "Sri Lanka", code: "+94", flag: "🇱🇰" },
   { name: "United States", code: "+1", flag: "🇺🇸" },
@@ -76,6 +81,100 @@ const countryCodes = [
   { name: "France", code: "+33", flag: "🇫🇷" },
   { name: "Canada", code: "+1", flag: "🇨🇦" }
 ];
+
+// Sri Lanka Monsoon-Aware Suitability Evaluator by Region & Month (0 = Jan .. 11 = Dec)
+function getMonsoonAssessment(region, monthIndex) {
+  if (region === "South Coast") {
+    if (monthIndex >= 4 && monthIndex <= 8) {
+      return {
+        status: "South-West Monsoon Active",
+        tone: "warning",
+        score: 62,
+        note: "Heavy coastal showers & rough seas expected (May–Sep). Monsoon down-ranking applied."
+      };
+    }
+    if (monthIndex === 9 || monthIndex === 10) {
+      return {
+        status: "Inter-Monsoon Transition",
+        tone: "moderate",
+        score: 78,
+        note: "Occasional afternoon showers; sunny mornings along the southern beaches."
+      };
+    }
+    return {
+      status: "Optimal Dry Season",
+      tone: "optimal",
+      score: 95,
+      note: "Calm turquoise seas, clear skies, and ideal beach weather (Dec–Apr)."
+    };
+  }
+
+  if (region === "East Coast") {
+    if (monthIndex >= 9 || monthIndex === 0) {
+      return {
+        status: "North-East Monsoon Active",
+        tone: "warning",
+        score: 60,
+        note: "Seasonal rains and rough surf on the East Coast (Oct–Jan). Monsoon down-ranking applied."
+      };
+    }
+    if (monthIndex >= 3 && monthIndex <= 8) {
+      return {
+        status: "Peak East Coast Season",
+        tone: "optimal",
+        score: 96,
+        note: "Calm shallow waters, bright sunshine, and prime Pasikuda weather (Apr–Sep)."
+      };
+    }
+    return {
+      status: "Pleasant Shoulder Season",
+      tone: "moderate",
+      score: 82,
+      note: "Warm days with light coastal breezes as the season shifts."
+    };
+  }
+
+  if (region === "Hill Country") {
+    if (monthIndex >= 4 && monthIndex <= 7) {
+      return {
+        status: "Misty Monsoon Drizzle",
+        tone: "moderate",
+        score: 74,
+        note: "Lush green tea estates with frequent afternoon mist and cool rain."
+      };
+    }
+    if (monthIndex === 9 || monthIndex === 10) {
+      return {
+        status: "Inter-Monsoon Rain",
+        tone: "warning",
+        score: 65,
+        note: "Higher afternoon rainfall across central highlands; pack rain gear."
+      };
+    }
+    return {
+      status: "Crisp & Clear Highland Weather",
+      tone: "optimal",
+      score: 92,
+      note: "Cool mountain air, clear panoramic tea views, and sunny mornings."
+    };
+  }
+
+  // Cultural Triangle (Sigiriya / Dambulla)
+  if (monthIndex >= 9 && monthIndex <= 11) {
+    return {
+      status: "North-East Monsoon Showers",
+      tone: "moderate",
+      score: 72,
+      note: "Afternoon tropical showers possible; early morning rock climbs recommended."
+    };
+  }
+  return {
+    status: "Optimal Dry Season",
+    tone: "optimal",
+    score: 94,
+    note: "Dry weather and clear visibility—ideal for Sigiriya & cultural excursions."
+  };
+}
 
 function toIsoDate(date) {
   const y = date.getFullYear();
@@ -103,6 +202,9 @@ export default function HotelDetail() {
 
   const [activeImage, setActiveImage] = useState(hotel.images[0]);
 
+  // Monsoon Month Selector State (0 = Jan .. 11 = Dec)
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth());
+
   // Calendar & Double-Booking Prevention State
   const todayStr = useMemo(() => toIsoDate(new Date()), []);
   const [viewMonth, setViewMonth] = useState(() => {
@@ -111,7 +213,7 @@ export default function HotelDetail() {
   });
   const [bookedRanges, setBookedRanges] = useState([]);
   const [loadingBookings, setLoadingBookings] = useState(false);
-  const [bookingStatusMsg, setBookingStatusMsg] = useState(null); // { type: 'success' | 'error', text: string }
+  const [bookingStatusMsg, setBookingStatusMsg] = useState(null);
   const [submittingBooking, setSubmittingBooking] = useState(false);
 
   // Newsletter states
@@ -131,6 +233,11 @@ export default function HotelDetail() {
     checkOut: '',
     guests: '2'
   });
+
+  const monsoonInfo = useMemo(
+    () => getMonsoonAssessment(hotel.region, selectedMonth),
+    [hotel.region, selectedMonth]
+  );
 
   // Load existing bookings for this hotel from Supabase
   const loadHotelBookings = async () => {
@@ -157,6 +264,15 @@ export default function HotelDetail() {
     setBookingStatusMsg(null);
     loadHotelBookings();
   }, [hotel.id]);
+
+  // Handle changing the Monsoon Month dropdown
+  const handleMonsoonMonthChange = (e) => {
+    const newMonthIdx = parseInt(e.target.value, 10);
+    setSelectedMonth(newMonthIdx);
+    const now = new Date();
+    const targetYear = newMonthIdx < now.getMonth() ? now.getFullYear() + 1 : now.getFullYear();
+    setViewMonth(new Date(targetYear, newMonthIdx, 1));
+  };
 
   // Build set of all locked nights (check_in <= day < check_out)
   const bookedDateSet = useMemo(() => {
@@ -194,6 +310,11 @@ export default function HotelDetail() {
   const handleCalendarSelect = (dayIso) => {
     setBookingStatusMsg(null);
     if (dayIso < todayStr || bookedDateSet.has(dayIso)) return;
+
+    const pickedDate = parseIsoDate(dayIso);
+    if (pickedDate) {
+      setSelectedMonth(pickedDate.getMonth());
+    }
 
     if (!formData.checkIn || (formData.checkIn && formData.checkOut)) {
       setFormData(prev => ({ ...prev, checkIn: dayIso, checkOut: '' }));
@@ -279,6 +400,11 @@ export default function HotelDetail() {
       if (value && bookedDateSet.has(value)) {
         setBookingStatusMsg({ type: 'error', text: `${value} is already booked and locked.` });
         return;
+      }
+      const parsed = parseIsoDate(value);
+      if (parsed) {
+        setSelectedMonth(parsed.getMonth());
+        setViewMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
       }
       if (formData.checkOut && value && rangeCrossesBookedDate(value, formData.checkOut)) {
         setFormData(prev => ({ ...prev, checkIn: value, checkOut: '' }));
@@ -442,6 +568,27 @@ export default function HotelDetail() {
 
   const monthTitle = viewMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
+  const monsoonPalette = {
+    optimal: {
+      bg: '#e2f6ed',
+      border: '#1d6b4f',
+      text: '#09412c',
+      badgeBg: '#1d6b4f'
+    },
+    moderate: {
+      bg: '#fef3c7',
+      border: '#d97706',
+      text: '#92400e',
+      badgeBg: '#d97706'
+    },
+    warning: {
+      bg: '#fee2e2',
+      border: '#dc2626',
+      text: '#991b1b',
+      badgeBg: '#dc2626'
+    }
+  }[monsoonInfo.tone];
+
   return (
     <main className="screen">
       <style>{`
@@ -451,44 +598,63 @@ export default function HotelDetail() {
           gap: 6px;
         }
         .hotel-cal-cell {
-          height: 38px;
-          border: 1px solid #cbd5e1;
-          border-radius: 8px;
-          background: #ffffff;
-          color: #0f172a;
-          font-size: 13px;
-          font-weight: 600;
+          height: 38px !important;
+          min-height: 38px !important;
+          padding: 0 !important;
+          border: 1px solid #cbd5e1 !important;
+          border-radius: 8px !important;
+          background: #ffffff !important;
+          color: #0f172a !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
           cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: center;
         }
         .hotel-cal-cell:hover:not(:disabled) {
-          background: #ecfdf5;
-          border-color: #1d6b4f;
+          background: #ecfdf5 !important;
+          border-color: #1d6b4f !important;
         }
         .hotel-cal-cell.is-booked {
-          background: #fee2e2;
-          border-color: #fca5a5;
-          color: #991b1b;
+          background: #fee2e2 !important;
+          border-color: #fca5a5 !important;
+          color: #991b1b !important;
           text-decoration: line-through;
           cursor: not-allowed;
         }
         .hotel-cal-cell.is-past {
-          background: #f1f5f9;
-          border-color: #e2e8f0;
-          color: #94a3b8;
+          background: #f1f5f9 !important;
+          border-color: #e2e8f0 !important;
+          color: #94a3b8 !important;
           cursor: not-allowed;
         }
         .hotel-cal-cell.is-between {
-          background: #d1fae5;
-          border-color: #34d399;
-          color: #065f46;
+          background: #d1fae5 !important;
+          border-color: #34d399 !important;
+          color: #065f46 !important;
         }
         .hotel-cal-cell.is-selected {
-          background: #09412c;
-          border-color: #09412c;
-          color: #ffffff;
+          background: #09412c !important;
+          border-color: #09412c !important;
+          color: #ffffff !important;
+        }
+        .cal-nav-btn {
+          font-size: 11px !important;
+          padding: 4px 10px !important;
+          min-height: unset !important;
+          height: auto !important;
+          width: auto !important;
+          line-height: 1.2 !important;
+          border-radius: 6px !important;
+          background: #f97316 !important;
+          color: #ffffff !important;
+          border: 1px solid #ea580c !important;
+          font-weight: 600 !important;
+          cursor: pointer;
+        }
+        .cal-nav-btn:hover {
+          background: #ea580c !important;
         }
       `}</style>
 
@@ -508,8 +674,20 @@ export default function HotelDetail() {
           {/* Large Main Photo */}
           <div style={{ position: 'relative', height: '260px', width: '100%' }}>
             <img src={activeImage} alt={hotel.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0px' }} />
-            <span style={{ position: 'absolute', top: '12px', left: '12px', background: '#1d6b4f', color: '#fff', padding: '6px 12px', borderRadius: '0px', fontSize: '12px', fontWeight: 'bold' }}>
-              Fit Score: {hotel.score}/100
+            <span
+              style={{
+                position: 'absolute',
+                top: '12px',
+                left: '12px',
+                background: monsoonPalette.badgeBg,
+                color: '#fff',
+                padding: '6px 12px',
+                borderRadius: '0px',
+                fontSize: '12px',
+                fontWeight: 'bold'
+              }}
+            >
+              Seasonal Fit Score: {monsoonInfo.score}/100
             </span>
           </div>
 
@@ -539,6 +717,57 @@ export default function HotelDetail() {
             <p style={{ margin: '0 0 16px 0', color: '#1d6b4f', fontSize: '13px', fontWeight: '600' }}>
               <i className="fa-solid fa-circle-info"></i> {hotel.plainEnglish}
             </p>
+
+            {/* Monsoon-Aware Travel Month Selector (colored by prediction result) */}
+            <div
+              style={{
+                background: monsoonPalette.bg,
+                border: `1px solid ${monsoonPalette.border}`,
+                borderLeft: `4px solid ${monsoonPalette.border}`,
+                borderRadius: '10px',
+                padding: '14px',
+                marginBottom: '18px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                <label
+                  htmlFor="monsoon-month-select"
+                  style={{ fontSize: '13px', fontWeight: '700', color: monsoonPalette.text, display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <i className="fa-solid fa-cloud-sun-rain" style={{ color: monsoonPalette.border }}></i>
+                  Monsoon-Aware Travel Month ({hotel.region})
+                </label>
+
+                <select
+                  id="monsoon-month-select"
+                  value={selectedMonth}
+                  onChange={handleMonsoonMonthChange}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    border: `1px solid ${monsoonPalette.border}`,
+                    background: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    color: '#0f172a',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {monthsList.map((mName, idx) => (
+                    <option key={mName} value={idx}>
+                      {mName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ fontSize: '13px', fontWeight: '700', color: monsoonPalette.text, marginBottom: '4px' }}>
+                {monthsList[selectedMonth]} Outlook: {monsoonInfo.status} (Fit Score: {monsoonInfo.score}/100)
+              </div>
+              <p style={{ margin: 0, fontSize: '12px', color: monsoonPalette.text, lineHeight: 1.45 }}>
+                {monsoonInfo.note}
+              </p>
+            </div>
 
             {/* Rates Section */}
             <div style={{ background: '#f8f9fa', padding: '15px', borderRadius: '0px', borderLeft: '4px solid #1d6b4f', marginBottom: '20px' }}>
@@ -611,7 +840,11 @@ export default function HotelDetail() {
                 <button
                   type="button"
                   className="cal-nav-btn"
-                  onClick={() => setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))}
+                  onClick={() => {
+                    const prev = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+                    setViewMonth(prev);
+                    setSelectedMonth(prev.getMonth());
+                  }}
                 >
                   &lsaquo; Prev
                 </button>
@@ -619,7 +852,11 @@ export default function HotelDetail() {
                 <button
                   type="button"
                   className="cal-nav-btn"
-                  onClick={() => setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))}
+                  onClick={() => {
+                    const next = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+                    setViewMonth(next);
+                    setSelectedMonth(next.getMonth());
+                  }}
                 >
                   Next &rsaquo;
                 </button>
@@ -661,25 +898,6 @@ export default function HotelDetail() {
                   );
                 })}
               </div>
-
-              {/* Booked Date Ranges List for Clear Visibility */}
-              {bookedRanges.length > 0 && (
-                <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', fontSize: '12px', color: '#475569' }}>
-                  <strong style={{ color: '#991b1b', display: 'block', marginBottom: '4px' }}>
-                    Already Booked Dates:
-                  </strong>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {bookedRanges.map((b, idx) => (
-                      <span
-                        key={b.id || idx}
-                        style={{ background: '#fee2e2', color: '#991b1b', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}
-                      >
-                        {b.check_in} → {b.check_out}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Always Visible Guest Detail Form / Booking Filler */}
