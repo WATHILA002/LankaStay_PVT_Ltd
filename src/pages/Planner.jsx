@@ -575,9 +575,39 @@ export default function Planner() {
 
     setSubscribing(true);
     try {
-      alert(`Thank you for subscribing, ${subscriberName}!`);
-      setSubscriberName('');
-      setSubscriberEmail('');
+      const { error } = await supabase
+        .from('subscribers')
+        .insert([{ name: subscriberName.trim(), email: subscriberEmail.trim() }]);
+
+      if (error) {
+        if (error.code === '23505') {
+          alert('This email address is already subscribed to Lanka Stay!');
+        } else {
+          alert('Subscription failed: ' + error.message);
+        }
+      } else {
+        try {
+          if (typeof emailjs !== 'undefined') {
+            await emailjs.send(
+              'YOUR_SERVICE_ID',
+              'YOUR_TEMPLATE_ID',
+              {
+                to_name: subscriberName.trim(),
+                to_email: subscriberEmail.trim(),
+                message: 'Thank you for subscribing to Lanka Stay! You will now receive exclusive travel tips, destination updates, and special offers. Your journey, our care.'
+              },
+              'YOUR_PUBLIC_KEY'
+            );
+          }
+          alert('Successfully subscribed to Lanka Stay!');
+        } catch (emailErr) {
+          console.warn('EmailJS note: Configure your service ID, template ID, and public key to enable automatic emails.', emailErr);
+          alert('Successfully subscribed to Lanka Stay!');
+        }
+
+        setSubscriberName('');
+        setSubscriberEmail('');
+      }
     } catch (err) {
       alert('An unexpected error occurred: ' + (err?.message || err));
     } finally {
