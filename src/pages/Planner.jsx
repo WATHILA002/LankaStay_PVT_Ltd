@@ -566,6 +566,7 @@ export default function Planner() {
     setSixMode('done');
   };
 
+  // Supabase Database Handler & Safe EmailJS Confirmation for Newsletter Subscription
   const handleSubscribeSubmit = async (e) => {
     e.preventDefault();
     if (!subscriberName.trim() || !subscriberEmail.trim()) {
@@ -575,6 +576,7 @@ export default function Planner() {
 
     setSubscribing(true);
     try {
+      // 1. Save subscriber data to Supabase Database
       const { error } = await supabase
         .from('subscribers')
         .insert([{ name: subscriberName.trim(), email: subscriberEmail.trim() }]);
@@ -586,6 +588,7 @@ export default function Planner() {
           alert('Subscription failed: ' + error.message);
         }
       } else {
+        // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           if (typeof emailjs !== 'undefined') {
             await emailjs.send(
