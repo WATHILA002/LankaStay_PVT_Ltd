@@ -4,6 +4,7 @@ import { setLanguage } from '../utils/translations';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [currency, setCurrency] = useState(() => localStorage.getItem('lankastay_currency') || 'LKR');
 
   // Sync dropdown with active language from localStorage on load
@@ -16,12 +17,33 @@ export default function Navbar() {
     }
   }, []);
 
+  // Track scroll state so the navbar stays always visible on scroll up & scroll down
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 8);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close drawer with Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen]);
+
   const handleLangChange = (e) => {
     const selectedLang = e.target.value;
     setLanguage(selectedLang); // Updates storage and applies translation instantly
   };
 
-  const toggleMenu = () => setMenuOpen(!menuOpen);
+  const toggleMenu = () => setMenuOpen((prev) => !prev);
 
   const toggleDarkMode = () => {
     const app = document.querySelector('.app');
@@ -37,46 +59,72 @@ export default function Navbar() {
     const nextCurr = currencies[nextIndex];
     setCurrency(nextCurr);
     localStorage.setItem('lankastay_currency', nextCurr);
-    
+
     window.dispatchEvent(new CustomEvent('currencyChange', { detail: nextCurr }));
   };
 
   return (
-    <div className="sys-utility-bar">
-      <div className="sys-alert">
-        <i className="fa-solid fa-umbrella"></i>LankaStay
-      </div>
-      <div className="sys-utility-controls">
-        <label className="sys-select">
-          <i className="fa-solid fa-globe"></i>
-          <select id="langSelect" onChange={handleLangChange} aria-label="Language">
-            <option value="en">EN</option>
-            <option value="si">සිං</option>
-            <option value="ta">த</option>
-          </select>
-        </label>
-        
-        {/* Interactive Currency Button */}
-        <button 
-          className="sys-btn sys-curr-btn" 
-          onClick={toggleCurrency} 
-          aria-label="Currency"
-          title="Click to change currency"
-        >
-          {currency}
-        </button>
+    <>
+      <header className={`sys-utility-bar always-visible ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="sys-alert">
+          <Link to="/" className="sys-brand-link" onClick={() => setMenuOpen(false)}>
+            <i className="fa-solid fa-umbrella"></i>
+            <span>LankaStay</span>
+          </Link>
+        </div>
 
-        <button className="sys-btn sys-theme-btn" onClick={toggleDarkMode} aria-label="Toggle dark mode">
-          <i className="fa-solid fa-sun"></i>
-          <i className="fa-solid fa-moon"></i>
-        </button>
-        <button className="sys-btn sys-theme-btn" onClick={toggleMenu} aria-label="Open Menu">
-          <i className="fa-solid fa-bars"></i>
-        </button>
-      </div>
+        <div className="sys-utility-controls">
+          <label className="sys-select">
+            <i className="fa-solid fa-globe"></i>
+            <select id="langSelect" onChange={handleLangChange} aria-label="Language">
+              <option value="en">EN</option>
+              <option value="si">සිං</option>
+              <option value="ta">த</option>
+            </select>
+          </label>
+
+          {/* Interactive Currency Button */}
+          <button
+            type="button"
+            className="sys-btn sys-curr-btn"
+            onClick={toggleCurrency}
+            aria-label="Currency"
+            title="Click to change currency"
+          >
+            {currency}
+          </button>
+
+          <button
+            type="button"
+            className="sys-btn sys-theme-btn"
+            onClick={toggleDarkMode}
+            aria-label="Toggle dark mode"
+          >
+            <i className="fa-solid fa-sun"></i>
+            <i className="fa-solid fa-moon"></i>
+          </button>
+
+          <button
+            type="button"
+            className="sys-btn sys-theme-btn"
+            onClick={toggleMenu}
+            aria-label="Open Menu"
+            aria-expanded={menuOpen}
+          >
+            <i className="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </header>
+
+      {/* Background Dark Overlay */}
+      <div
+        id="drawerOverlay"
+        className={`drawer-overlay ${menuOpen ? 'open' : ''}`}
+        onClick={toggleMenu}
+      ></div>
 
       {/* Slide-out Drawer Navigation Menu */}
-      <div id="navDrawer" className={`nav-drawer ${menuOpen ? 'open' : ''}`}>
+      <aside id="navDrawer" className={`nav-drawer ${menuOpen ? 'open' : ''}`} aria-label="Main Navigation">
         <div className="drawer-header">
           <div className="footer-logo" style={{ marginBottom: 0 }}>
             <i className="fa-solid fa-umbrella-beach logo-icon-gold" style={{ fontSize: '24px' }}></i>
@@ -84,7 +132,7 @@ export default function Navbar() {
               <h2 className="color123">LANKA STAY</h2>
             </div>
           </div>
-          <button className="close-btn" onClick={toggleMenu} aria-label="Close Menu">
+          <button type="button" className="close-btn" onClick={toggleMenu} aria-label="Close Menu">
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -103,10 +151,7 @@ export default function Navbar() {
           <Link to="/" className="drawer-link" onClick={toggleMenu}>Why Us</Link>
           <Link to="/" className="drawer-link" onClick={toggleMenu}>Testimonials</Link>
         </div>
-      </div>
-
-      {/* Background Dark Overlay */}
-      <div id="drawerOverlay" className={`drawer-overlay ${menuOpen ? 'open' : ''}`} onClick={toggleMenu}></div>
-    </div>
+      </aside>
+    </>
   );
 }
