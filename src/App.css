@@ -5020,15 +5020,7 @@ body.dark-mode,
   transform: scale(1.05);
 }
 
-
-/* =====================================================================
-   LANKA STAY - PREMIUM DARK MODE  (dark mode ONLY)
-   HOW TO USE: delete the old dark-mode block you pasted, then paste this
-   at the VERY BOTTOM of App.css. Light mode is not touched.
-
-   Theme: deep black surfaces + warm GOLD accent (matches your footer
-   logo), colourful category icons, photos stay in full colour.
-   ===================================================================== */
+/*  Dark mood */
 
 .app.dark-mode {
   --d-bg: #07090b;
@@ -6478,4 +6470,241 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
   section > h3 + div > a[href*="place-detail"] img { height: 220px !important; }
   section > h3 + div > a[href*="place-detail"] > div { padding: 48px 18px 16px !important; }
   section > h3 + div > a[href*="place-detail"] > div > div:first-child { font-size: 1.15rem !important; }
+}
+
+/* =========================================================
+   SHARED DESKTOP FOOTER (.app-footer) — ALL PAGES
+   ========================================================= */
+
+@media (min-width: 768px) {
+  .app-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 64px 0 0 0 !important;
+    padding: 56px 40px 36px !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 36px 40px !important;
+    align-items: start !important;
+    text-align: left !important;
+  }
+
+  .app-footer > .footer-divider {
+    display: none !important;
+  }
+
+  .fotter-brand-section,
+  .footer-block {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  .footer-nav-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    list-style: none !important;
+  }
+
+  .footer-nav-list li a {
+    font-size: 0.96rem;
+    line-height: 1.45;
+    display: inline-block;
+  }
+
+  .footer-tags-wrapper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .tour-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    padding: 7px 14px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .footer-newsletter-card {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 28px 32px !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+
+  .newsletter-form {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr auto !important;
+    gap: 14px !important;
+    align-items: center !important;
+  }
+
+  .footer-legal {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    margin-top: 8px !important;
+    padding-top: 20px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    text-align: left !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  .app-footer {
+    padding: 64px 56px 40px !important;
+    grid-template-columns: 1.35fr 1fr 1fr 1.25fr !important;
+    gap: 36px 40px !important;
+  }
+
+  .footer-nav-list {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .footer-newsletter-card {
+    grid-column: 1 / -1 !important;
+  }
+
+  .footer-legal {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+
+@media (min-width: 768px) {
+  .planner-screen {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .planner-screen > .page-header,
+  .planner-screen > .planner-wrapper {
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+    box-sizing: border-box !important;
+  }
+
+  .planner-screen .app-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 64px 0 0 0 !important;
+    padding: 56px 40px 36px !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 36px 40px !important;
+    align-items: start !important;
+    text-align: left !important;
+  }
+
+  .planner-screen .app-footer > .footer-divider {
+    display: none !important;
+  }
+
+  .planner-screen .fotter-brand-section,
+  .planner-screen .footer-block {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  .planner-screen .footer-nav-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    list-style: none !important;
+  }
+
+  .planner-screen .footer-tags-wrapper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .planner-screen .tour-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    padding: 7px 14px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .planner-screen .footer-newsletter-card {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 28px 32px !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+
+  .planner-screen .newsletter-form {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr auto !important;
+    gap: 14px !important;
+    align-items: center !important;
+  }
+
+  .planner-screen .footer-legal {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    margin-top: 8px !important;
+    padding-top: 20px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  .planner-screen > .page-header,
+  .planner-screen > .planner-wrapper {
+    padding-left: 56px !important;
+    padding-right: 56px !important;
+  }
+
+  .planner-screen .app-footer {
+    padding: 64px 56px 40px !important;
+    grid-template-columns: 1.35fr 1fr 1fr 1.25fr !important;
+    gap: 36px 40px !important;
+  }
+
+  .planner-screen .footer-nav-list {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .planner-screen .footer-newsletter-card {
+    grid-column: 1 / -1 !important;
+  }
+
+  .planner-screen .footer-legal {
+    grid-column: 1 / -1 !important;
+  }
 }
