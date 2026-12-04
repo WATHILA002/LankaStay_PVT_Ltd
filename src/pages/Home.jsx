@@ -302,27 +302,27 @@ export default function Home() {
               <div className="icf-cards-viewport">
                 <div className="icf-cards-track" id="icfCardsTrack">
                   <Link to="/place?place=ella" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("/images/ellao.avif")} alt="Ella" className="icf-card-img" />
+                    <img src={assetUrl("https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00=")} alt="Ella" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Ella</h3>
                   </Link>
                   <Link to="/place?place=yala_national_park" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("/images/yalao.jpg")} alt="Yala" className="icf-card-img" />
+                    <img src={assetUrl("https://media.istockphoto.com/id/1688593566/photo/the-indian-leopard.jpg?s=612x612&w=0&k=20&c=KNtAfTMsZWdVtlmfNmV2arztyuixKmFk7m5MyEAe-FA=")} alt="Yala" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Yala</h3>
                   </Link>
                   <Link to="/place?place=mirissa" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("/images/miris.jpg")} alt="Mirissa" className="icf-card-img" />
+                    <img src={assetUrl("https://media.istockphoto.com/id/2158988664/photo/aerial-view-of-famous-beach-of-the-south-coast-of-sri-lanka-area-near-the-town-of-weligama.jpg?s=612x612&w=0&k=20&c=pCZvRB9-HaJ6EQlGyo24xtpPjBJqPF4nhgJn-1ntEno=")} alt="Mirissa" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Mirissa</h3>
                   </Link>
                   <Link to="/place?place=sigiriya" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("/images/ssg.jpg")} alt="Sigiriya" className="icf-card-img" />
+                    <img src={assetUrl("https://media.istockphoto.com/id/2255375250/photo/sigiriya-rock-from-above-central-province-sri-lanka.jpg?s=612x612&w=0&k=20&c=6M-Y9Ukj-5t6FzVtWzqis-lBI9U7Ma0_5Uvc4e_8cds=")} alt="Sigiriya" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Sigiriya</h3>
                   </Link>
                   <Link to="/place?place=galle" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("/images/glft.webp")} alt="Galle" className="icf-card-img" />
+                    <img src={assetUrl("https://media.istockphoto.com/id/1087388190/photo/galle-forte-sri-lanka.jpg?s=612x612&w=0&k=20&c=Wf27EqjWMCXNSIolppM6DbCjIdhYQxXecK4rPApv6ug=")} alt="Galle" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Galle</h3>
                   </Link>
@@ -421,7 +421,7 @@ export default function Home() {
       <section className="elephant-section">
         <article className="elephant-card">
           <div className="elephant-img-wrapper">
-            <img src={assetUrl("/images/elephanthome.jpeg")} alt="Save Sri Lankan Elephants" />
+            <img src={assetUrl("https://media.istockphoto.com/id/1922703858/photo/minneriya-elephant-gathering.jpg?s=612x612&w=0&k=20&c=-rgiXsmlRcDEHEWqdXJxFwHBlK13KzsIoSPcDZ4YDkY=")} alt="Save Sri Lankan Elephants" />
           </div>
           <div className="elephant-content">
             <div className="elephant-tag"><span data-i18n="ele_t">Wildlife Conservation</span></div>
@@ -497,7 +497,7 @@ export default function Home() {
         <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '16px', color: '#1a1a1a' }} data-i18n="ts">Travel Stories &amp; Updates</h2>
         <div className="blog-cards-grid" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="blog-card" style={{ background: '#fff', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}>
-            <img src={assetUrl("/images/ellao.avif")} alt="Blog 1" style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
+            <img src={assetUrl("https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00=")} alt="Blog 1" style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
             <div style={{ padding: '14px' }}>
               <span style={{ fontSize: '0.75rem', color: '#666' }}>January 25, 10:00</span>
               <h3 style={{ fontSize: '1rem', fontWeight: '600', margin: '6px 0' }} data-i18n="ts1">The Bahamas Escape: Tropical Paradise</h3>
@@ -507,7 +507,7 @@ export default function Home() {
             </div>
           </div>
           <div className="blog-card" style={{ background: '#fff', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}>
-            <img src={assetUrl("/images/ssg.jpg")} alt="Blog 2" style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
+            <img src={assetUrl("https://media.istockphoto.com/id/1288609237/photo/spectacular-view-of-the-lion-rock-surrounded-by-green-rich-vegetation-picture-taken-from.jpg?s=612x612&w=0&k=20&c=Rkmk3T6SxqzMPyIOcSkeTLrMlb6aHo3gaQpqCrxBeZM=")} alt="Blog 2" style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
             <div style={{ padding: '14px' }}>
               <span style={{ fontSize: '0.75rem', color: '#666' }}>January 27, 12:10</span>
               <h3 style={{ fontSize: '1rem', fontWeight: '600', margin: '6px 0' }} data-i18n="ts2">Switzerland: Alpine Peaks &amp; Valleys</h3>
