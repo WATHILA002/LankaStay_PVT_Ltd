@@ -3,18 +3,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
 
-const BASE = import.meta.env.BASE_URL;
 
 const destinationsData = [
-  { id: 1, name: "Sigiriya", category: "cultural", rating: "4.8", desc: "Ancient rock fortress & royal history", img: `${BASE}images/ssg.jpg`, link: "/place?place=sigiriya" },
-  { id: 2, name: "Mirissa", category: "beaches", rating: "4.6", desc: "Whale watching & palm beaches", img: `${BASE}images/miris.jpg`, link: "/place?place=mirissa" },
-  { id: 3, name: "Galle Fort", category: "cultural", rating: "4.5", desc: "Colonial charm & ocean views", img: `${BASE}images/glft.webp`, link: "/place?place=galle" },
-  { id: 4, name: "Ella Nine Arch", category: "mountains", rating: "4.7", desc: "Hike, scenic train & tea hills", img: `${BASE}images/ellao.avif`, link: "/place?place=ella" },
-  { id: 5, name: "Yala National Park", category: "nature", rating: "4.9", desc: "Leopard safaris & wilderness", img: `${BASE}images/yalao.jpg`, link: "/place?place=yala_national_park" },
-  { id: 6, name: "Arugam Bay", category: "beaches", rating: "4.6", desc: "surfing & clean sea", img: assetUrl("https://tse3.mm.bing.net/th/id/OIP.uEhkNvWjLGjH3PTKz2ahjwHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"), link: "/place?place=arugam_bay" },
-  { id: 7, name: "Colombo", category: "cultural", rating: "5.0", desc: "Enjoy your Street Night", img: assetUrl("https://tse1.mm.bing.net/th/id/OIP.jC1oztiBaaji97GVXU4MOgHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"), link: "/place?place=colombo" },
-  { id: 8, name: "Nuwara Eliya", category: "nature", rating: "5.0", desc: "Come and experince Litttle England", img: assetUrl("https://tse1.mm.bing.net/th/id/OIP.bI-NlTTEA0BlVZI_bsPjEgHaFj?r=0&w=1024&h=768&rs=1&pid=ImgDetMain&o=7&rm=3"), link: "/place?place=nuwara_eliya" },
-  { id: 9, name: "Kandy", category: "cultural", rating: "4.9", desc: "hill city & royal history", img: assetUrl("https://tse1.mm.bing.net/th/id/OIP.Ubp9AMxk7mIwncJrUOHt3gHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"), link: "/place?place=kandy" }
+  { id: 1, name: "Sigiriya", category: "cultural", rating: "4.8", desc: "Ancient rock fortress & royal history", img: assetUrl("https://media.istockphoto.com/id/2166513931/photo/sigiriya-or-sinhagiri-lion-rock-ancient-rock-fortress-near-dambulla-in-sri-lanka-historical.jpg?s=612x612&w=0&k=20&c=sUtODprG7UlHoMYcUQHnYCiDWRJiTU6jQzVzenIGDqM="), link: "/place?place=sigiriya" },
+  { id: 2, name: "Mirissa", category: "beaches", rating: "4.6", desc: "Whale watching & palm beaches", img: assetUrl("https://media.istockphoto.com/id/2158988664/photo/aerial-view-of-famous-beach-of-the-south-coast-of-sri-lanka-area-near-the-town-of-weligama.jpg?s=612x612&w=0&k=20&c=pCZvRB9-HaJ6EQlGyo24xtpPjBJqPF4nhgJn-1ntEno="), link: "/place?place=mirissa" },
+  { id: 3, name: "Galle Fort", category: "cultural", rating: "4.5", desc: "Colonial charm & ocean views", img: assetUrl("https://media.istockphoto.com/id/1087388190/photo/galle-forte-sri-lanka.jpg?s=612x612&w=0&k=20&c=Wf27EqjWMCXNSIolppM6DbCjIdhYQxXecK4rPApv6ug="), link: "/place?place=galle" },
+  { id: 4, name: "Ella Nine Arch", category: "mountains", rating: "4.7", desc: "Hike, scenic train & tea hills", img: assetUrl("https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00="), link: "/place?place=ella" },
+  { id: 5, name: "Yala National Park", category: "nature", rating: "4.9", desc: "Leopard safaris & wilderness", img: assetUrl("https://media.istockphoto.com/id/1266076291/photo/happy-young-woman-on-luxury-safari-looking-at-will-elephant-walking-in-the-jungle.jpg?s=612x612&w=0&k=20&c=Yd6EIBrpGc04GYA15ymynHtv7s333HjST_tVvxfwN0o="), link: "/place?place=yala_national_park" },
+  { id: 6, name: "Arugam Bay", category: "beaches", rating: "4.6", desc: "surfing & clean sea", img: assetUrl("https://media.istockphoto.com/id/1352227900/photo/tropical-beach-in-sri-lanka-with-boats-from-above.jpg?s=612x612&w=0&k=20&c=XkgwoCnftLeJ0JbR6wer9HJ83GdF3EXwmJSdjh-hX5s="), link: "/place?place=arugam_bay" },
+  { id: 7, name: "Colombo", category: "cultural", rating: "5.0", desc: "Enjoy your Street Night", img: assetUrl("https://media.istockphoto.com/id/2284128292/photo/colombo-city-skyline-with-modern-buildings-and-urban-landscape-sri-lanka.jpg?s=612x612&w=0&k=20&c=4EPldo9MF0hSyGGP-qtE3iHq5pD2UgOYGYQMIDrtvjU="), link: "/place?place=colombo" },
+  { id: 8, name: "Nuwara Eliya", category: "nature", rating: "5.0", desc: "Come and experince Litttle England", img: assetUrl("https://media.istockphoto.com/id/1142582737/photo/residential-houses.jpg?s=612x612&w=0&k=20&c=prYIALMTLS3c5jdwMZZL1xGmvBcudfRD8JE4mTdEvGA="), link: "/place?place=nuwara_eliya" },
+  { id: 9, name: "Kandy", category: "cultural", rating: "4.9", desc: "hill city & royal history", img: assetUrl("https://media.istockphoto.com/id/502631824/photo/temple-of-the-tooth-kandy-sri-lanka.jpg?s=612x612&w=0&k=20&c=2ltjIh94gedLEJ0rgu8djEXhrfatIcVBZCH6WVr3z0k="), link: "/place?place=kandy" }
 ];
 
 export default function Explore() {
