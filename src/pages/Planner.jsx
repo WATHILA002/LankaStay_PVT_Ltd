@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
+import { getOsrmTravelMatrix, formatDriveTime, formatRoadKm } from '../utils/osrmMatrix';
 
 const DESTINATIONS = [
   { name: "Adam's Peak (Sri Pada)", durationHours: 8.5, effort: 'high' },
@@ -14,6 +15,152 @@ const DESTINATIONS = [
   { name: 'Yala', durationHours: 5.0, effort: 'medium' },
   { name: 'others', durationHours: 3.0, effort: 'low' }
 ];
+
+const DEST_COORDS = {
+  "Adam's Peak (Sri Pada)": { lat: 6.8096, lng: 80.4994 },
+  'Anuradhapura': { lat: 8.3114, lng: 80.4037 },
+  'Sigiriya': { lat: 7.9570, lng: 80.7603 },
+  'Ella': { lat: 6.8667, lng: 81.0466 },
+  'Nuwara Eliya': { lat: 6.9497, lng: 80.7891 },
+  'Colombo': { lat: 6.9271, lng: 79.8612 },
+  'Galle': { lat: 6.0535, lng: 80.2210 },
+  'Kandy': { lat: 7.2906, lng: 80.6337 },
+  'Yala': { lat: 6.3667, lng: 81.5167 },
+  'others': { lat: 6.9271, lng: 79.8612 }
+};
+
+// Destination-specific hotel pricing multipliers and curated stay names
+const DEST_HOTEL_PROFILES = {
+  "Adam's Peak (Sri Pada)": {
+    factor: 0.82,
+    names: {
+      'Mid-Range': 'Maskeliya Mountain View Inn',
+      'Boutique': 'Castlereagh Reservoir Eco Retreat',
+      'Luxury': 'Ceylon Tea Trails Norwood Bungalow'
+    }
+  },
+  'Anuradhapura': {
+    factor: 0.88,
+    names: {
+      'Mid-Range': 'Nuwarawewa Heritage Resort',
+      'Boutique': 'Ulagalla Village Courtyard',
+      'Luxury': 'Uga Ulagalla Resort'
+    }
+  },
+  'Sigiriya': {
+    factor: 1.12,
+    names: {
+      'Mid-Range': 'Sigiriya Rock Side Villa',
+      'Boutique': 'Aliya Cultural Boutique Lodge',
+      'Luxury': 'Water Garden Sigiriya'
+    }
+  },
+  'Ella': {
+    factor: 1.18,
+    names: {
+      'Mid-Range': 'Ella Gap Panorama Stay',
+      'Boutique': '98 Acres Hilltop Chalet',
+      'Luxury': 'Nine Skies Luxury Estate'
+    }
+  },
+  'Nuwara Eliya': {
+    factor: 1.15,
+    names: {
+      'Mid-Range': 'Gregory Lake Heritage Hotel',
+      'Boutique': 'The Hill Club Colonial Stay',
+      'Luxury': 'The Grand Hotel Nuwara Eliya'
+    }
+  },
+  'Colombo': {
+    factor: 1.08,
+    names: {
+      'Mid-Range': 'Colombo 03 City Residence',
+      'Boutique': 'Tintagel Colombo Heritage Suite',
+      'Luxury': 'Shangri-La / Galle Face Oceanfront'
+    }
+  },
+  'Galle': {
+    factor: 1.24,
+    names: {
+      'Mid-Range': 'Galle Fort Courtyard Inn',
+      'Boutique': 'Fort Bazaar Boutique Hotel',
+      'Luxury': 'Amangalla Galle Fort'
+    }
+  },
+  'Kandy': {
+    factor: 0.98,
+    names: {
+      'Mid-Range': 'Kandy Lake View Hotel',
+      'Boutique': 'Theva Residency Hilltop',
+      'Luxury': 'Kings Pavilion Luxury Retreat'
+    }
+  },
+  'Yala': {
+    factor: 1.32,
+    names: {
+      'Mid-Range': 'Tissamaharama Safari Lodge',
+      'Boutique': 'Cinnamon Wild Yala Chalet',
+      'Luxury': 'Wild Coast Tented Lodge'
+    }
+  },
+  'others': {
+    factor: 0.95,
+    names: {
+      'Mid-Range': 'LankaStay Partner Comfort Hotel',
+      'Boutique': 'LankaStay Curated Boutique Villa',
+      'Luxury': 'LankaStay Signature Luxury Resort'
+    }
+  }
+};
+
+// Multi-day activity breakdown so multi-day stops never repeat or leave empty trailing days
+const DAY_PLANS_BY_DEST = {
+  "Adam's Peak (Sri Pada)": [
+    'Arrive in Nallathanniya, gear check, and early dinner before an 8:00 PM rest.',
+    '2:00 AM sacred sunrise climb (5,500+ steps) to the summit, followed by afternoon recovery & tea estate views.',
+    'Gentle lakeside walk around Castlereagh Reservoir and scenic transfer onward.'
+  ],
+  'Anuradhapura': [
+    'Explore the Sacred City core: Jaya Sri Maha Bodhi, Ruwanwelisaya Stupa, and Jetavanaramaya.',
+    'Morning cycling tour of Abhayagiri Monastery, Twin Ponds (Kuttam Pokuna), and Mihintale rock temples.',
+    'Visit Isurumuniya rock carvings and enjoy a quiet lakeside village lunch.'
+  ],
+  'Sigiriya': [
+    'Early 7:00 AM climb up Sigiriya Lion Rock Fortress before midday heat, followed by the water gardens.',
+    'Sunrise hike up Pidurangala Rock for panoramic views, afternoon Hiriwadunna village & catamaran tour.',
+    'Half-day Minneriya or Kaudulla elephant gathering jeep safari in the afternoon.'
+  ],
+  'Ella': [
+    'Walk across the iconic Nine Arch Bridge to catch the morning train, then hike Little Adam’s Peak for sunset.',
+    'Scenic Ella–Nanu Oya hill-country train segment, Halpewatte Tea Factory tasting, and Ravana Falls.',
+    'Morning trek to Ella Rock with valley views and a relaxed evening cooking class in Ella town.'
+  ],
+  'Nuwara Eliya': [
+    'Stroll around Gregory Lake, Victoria Park, and the historic Tudor-style Post Office.',
+    'Guided Ceylon tea plantation & factory tour at Pedro or Damro, followed by Lover’s Leap waterfall.',
+    'Early morning cloud-forest trek at Horton Plains National Park & World’s End.'
+  ],
+  'Colombo': [
+    'Colombo Fort heritage walk, Red Mosque (Jami Ul-Alfar), Pettah markets, and sunset at Galle Face Green.',
+    'National Museum, Independence Square, Gangaramaya Temple, and modern dining at Port City / Colombo 07.',
+    'Boutique shopping at Barefoot & Paradise Road with a coastal seafood dinner.'
+  ],
+  'Galle': [
+    'Guided sunset walk along the UNESCO Galle Fort ramparts, Lighthouse, and Dutch Hospital precinct.',
+    'Morning snorkeling or turtle hatchery visit in Unawatuna / Dalawella, plus afternoon stilt fishermen coast.',
+    'Koggala Lake cinnamon island boat safari and relaxed beach afternoon.'
+  ],
+  'Kandy': [
+    'Evening Puja ceremony at the Temple of the Sacred Tooth Relic (Sri Dalada Maligawa) and Kandy Lake walk.',
+    'Morning stroll through Royal Botanical Gardens Peradeniya, Bahirawakanda viewpoint, and Kandyan cultural dance.',
+    'Udawattakele Forest Reserve bird walk and local artisan gem & woodcarving workshops.'
+  ],
+  'Yala': [
+    'Check into your safari camp and take a late-afternoon Block 1 jeep safari for elephants and sloth bears.',
+    '5:30 AM dawn leopard-tracking jeep safari in Yala National Park, followed by poolside rest.',
+    'Visit Sithulpawwa ancient rock monastery and coastal lagoons for birdwatching.'
+  ]
+};
 
 const DEST_META = Object.fromEntries(DESTINATIONS.map((d) => [d.name, d]));
 
@@ -319,122 +466,229 @@ export default function Planner() {
   const nightsBetween = () =>
     state.start && state.end ? Math.max(1, Math.round((state.end - state.start) / 86400000)) : 1;
 
-  const buildSmartItinerary = (dests, daysCount, hasHikingAct) => {
+  // Dynamic hotel nightly price per destination based on location, season, tier, and stay type
+  const computeHotelsForDests = (dests, tier, month, stays) => {
+    const tierBase = { 'Mid-Range': 85, 'Luxury': 220, 'Boutique': 140 }[tier] || 100;
+    const stayBonus = stays.includes('Villas')
+      ? 1.15
+      : stays.includes('Resorts')
+      ? 1.1
+      : stays.includes('Camping')
+      ? 0.85
+      : 1.0;
+
+    return dests.slice(0, 6).map((d, idx) => {
+      const profile = DEST_HOTEL_PROFILES[d] || DEST_HOTEL_PROFILES['others'];
+      const isGoodSeason = !GOOD[d] || GOOD[d].includes(month);
+      const seasonMult = isGoodSeason ? 1.12 : 0.92;
+      const nightly = Math.round(tierBase * 1.35 * profile.factor * seasonMult * stayBonus + idx * 4);
+      const stayLabel = stays.length ? ` (${stays[0]})` : '';
+      return {
+        name: `${profile.names[tier] || `${tier} stay in ${d}`}${stayLabel}`,
+        location: d,
+        price_per_night_usd: nightly
+      };
+    });
+  };
+
+  // Intelligent day-by-day itinerary: distributes all days meaningfully across chosen destinations without empty trailing days
+  const buildSmartItinerary = (dests, daysCount, hasHikingAct, legMap = {}) => {
     const safeDays = Math.max(1, Number(daysCount) || 1);
-    const hasAdamsPeak = dests.some(
-      (d) => d.toLowerCase().includes("adam's peak") || d.toLowerCase().includes('sri pada')
-    );
+    const destCount = dests.length;
 
     const enriched = dests.map((name) => {
       const base = DEST_META[name] || { durationHours: 3.0, effort: 'low' };
       const isPeak =
         name.toLowerCase().includes("adam's peak") || name.toLowerCase().includes('sri pada');
-      if (isPeak) {
-        return {
-          name,
-          durationHours: 8.5,
-          effort: 'high',
-          note: 'Dedicated trek day: early start, 5,500+ steps & post-climb recovery.'
-        };
-      }
-      const extra = hasHikingAct && base.effort === 'low' ? 1.0 : 0;
+      const extra = !isPeak && hasHikingAct && base.effort === 'low' ? 1.0 : 0;
       return {
         name,
-        durationHours: base.durationHours + extra,
-        effort: base.effort,
-        note:
-          base.effort === 'medium'
-            ? 'Active sightseeing (4–5 hrs); pair with light stops or rest.'
-            : 'Relaxed sightseeing (3–4 hrs); easy to combine with nearby stops.'
+        durationHours: isPeak ? 8.5 : base.durationHours + extra,
+        effort: isPeak ? 'high' : base.effort
       };
     });
-
-    const heavyItems = enriched.filter((item) => item.effort === 'high' || item.durationHours >= 7);
-    const standardItems = enriched.filter((item) => !(item.effort === 'high' || item.durationHours >= 7));
 
     const dayBuckets = Array.from({ length: safeDays }, (_, idx) => {
       const dateObj = state.start
         ? new Date(state.start.getFullYear(), state.start.getMonth(), state.start.getDate() + idx)
         : null;
       const dayEvent = dateObj ? SPECIAL_EVENTS[toDateKey(dateObj)] : null;
-      const isRecoveryBuffer = hasAdamsPeak && idx === 1 && safeDays >= 3;
-
       return {
         dayNumber: idx + 1,
         dateLabel: dateObj ? fmt(dateObj) : `Day ${idx + 1}`,
         dayEvent,
-        isRecoveryBuffer,
-        items: [],
+        entries: [], // { item, subDayIndex, totalSubDays }
         usedHours: 0,
         hasHeavy: false,
-        pacingLabel: isRecoveryBuffer ? 'Post-Trek Recovery Day' : 'Balanced day'
+        pacingLabel: 'Balanced day'
       };
     });
 
     const overflowItems = [];
-    let heavyCursor = 0;
 
-    for (const item of heavyItems) {
-      const targetBucket = dayBuckets.find((b, i) => i >= heavyCursor && !b.isRecoveryBuffer);
-      if (targetBucket) {
-        targetBucket.items.push(item);
-        targetBucket.usedHours = Number((targetBucket.usedHours + item.durationHours).toFixed(1));
-        targetBucket.hasHeavy = true;
-        targetBucket.pacingLabel = 'Heavy Trek Day';
-        heavyCursor = targetBucket.dayNumber;
-      } else {
-        overflowItems.push(item);
-      }
-    }
+    if (safeDays >= destCount) {
+      // Spread days proportionally across destinations (higher effort/duration stops receive extra days first)
+      const weights = enriched.map((e) => (e.effort === 'high' ? 2.2 : e.effort === 'medium' ? 1.4 : 1.0));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const alloc = weights.map((w) => Math.max(1, Math.floor((w / totalWeight) * safeDays)));
 
-    for (const item of standardItems) {
-      const sorted = [...dayBuckets]
-        .filter((b) => !b.isRecoveryBuffer)
-        .sort((a, b) => (a.hasHeavy ? 1 : 0) - (b.hasHeavy ? 1 : 0) || a.usedHours - b.usedHours);
-
-      const target = sorted.find((bucket) => {
-        const maxHours = bucket.hasHeavy ? 10.0 : 9.0;
-        const avoidMediumWithHeavy = bucket.hasHeavy && item.effort === 'medium';
-        return !avoidMediumWithHeavy && bucket.usedHours + item.durationHours <= maxHours;
-      });
-
-      if (target) {
-        target.items.push(item);
-        target.usedHours = Number((target.usedHours + item.durationHours).toFixed(1));
-        if (!target.hasHeavy) {
-          target.pacingLabel = target.usedHours >= 7 ? 'Full Sightseeing Day' : 'Light / Easy Day';
+      let assigned = alloc.reduce((a, b) => a + b, 0);
+      while (assigned > safeDays) {
+        let maxIdx = 0;
+        for (let i = 1; i < alloc.length; i++) {
+          if (alloc[i] > alloc[maxIdx]) maxIdx = i;
         }
-      } else {
-        overflowItems.push(item);
+        if (alloc[maxIdx] > 1) {
+          alloc[maxIdx] -= 1;
+          assigned -= 1;
+        } else {
+          break;
+        }
       }
+      while (assigned < safeDays) {
+        let bestIdx = 0;
+        let bestScore = -1;
+        for (let i = 0; i < enriched.length; i++) {
+          const ratio = weights[i] / alloc[i];
+          if (ratio > bestScore) {
+            bestScore = ratio;
+            bestIdx = i;
+          }
+        }
+        alloc[bestIdx] += 1;
+        assigned += 1;
+      }
+
+      let cursor = 0;
+      enriched.forEach((item, idx) => {
+        const span = alloc[idx];
+        for (let s = 0; s < span && cursor < safeDays; s++, cursor++) {
+          const bucket = dayBuckets[cursor];
+          const isClimbDay = item.effort === 'high' && (span === 1 || s === 1);
+          const isPostClimbRecovery = item.effort === 'high' && span >= 3 && s === 2;
+          const hrs = isClimbDay
+            ? item.durationHours
+            : isPostClimbRecovery
+            ? 2.5
+            : Number(Math.max(3.0, item.durationHours - s * 0.4).toFixed(1));
+
+          bucket.entries.push({ item, subDayIndex: s, totalSubDays: span, isClimbDay, isPostClimbRecovery });
+          bucket.usedHours = Number((bucket.usedHours + hrs).toFixed(1));
+          if (isClimbDay) {
+            bucket.hasHeavy = true;
+            bucket.pacingLabel = 'Heavy Trek Day';
+          } else if (isPostClimbRecovery) {
+            bucket.pacingLabel = 'Post-Trek Recovery & Scenic Leisure';
+          } else if (s === 0 && idx > 0) {
+            bucket.pacingLabel = 'Transfer & Arrival Exploration';
+          } else if (s === 0) {
+            bucket.pacingLabel = 'Arrival & Signature Highlights';
+          } else {
+            bucket.pacingLabel = 'Deep-Dive & Local Immersion';
+          }
+        }
+      });
+    } else {
+      // Fewer days than destinations: combine compatible stops by route order without overloading heavy trek days
+      let dayIdx = 0;
+      enriched.forEach((item) => {
+        if (dayIdx >= safeDays) {
+          overflowItems.push(item);
+          return;
+        }
+
+        const currentBucket = dayBuckets[dayIdx];
+        const maxHrs = currentBucket.hasHeavy || item.effort === 'high' ? 9.0 : 8.5;
+        const canFit =
+          currentBucket.entries.length === 0 ||
+          (!currentBucket.hasHeavy &&
+            item.effort !== 'high' &&
+            currentBucket.usedHours + item.durationHours <= maxHrs);
+
+        if (canFit) {
+          currentBucket.entries.push({
+            item,
+            subDayIndex: 0,
+            totalSubDays: 1,
+            isClimbDay: item.effort === 'high',
+            isPostClimbRecovery: false
+          });
+          currentBucket.usedHours = Number((currentBucket.usedHours + item.durationHours).toFixed(1));
+          if (item.effort === 'high') {
+            currentBucket.hasHeavy = true;
+            currentBucket.pacingLabel = 'Heavy Trek Day';
+          } else if (currentBucket.entries.length > 1) {
+            currentBucket.pacingLabel = 'Multi-Stop Route Day';
+          } else {
+            currentBucket.pacingLabel = 'Focused Sightseeing Day';
+          }
+        } else {
+          dayIdx += 1;
+          if (dayIdx < safeDays) {
+            const nextBucket = dayBuckets[dayIdx];
+            nextBucket.entries.push({
+              item,
+              subDayIndex: 0,
+              totalSubDays: 1,
+              isClimbDay: item.effort === 'high',
+              isPostClimbRecovery: false
+            });
+            nextBucket.usedHours = Number((nextBucket.usedHours + item.durationHours).toFixed(1));
+            nextBucket.hasHeavy = item.effort === 'high';
+            nextBucket.pacingLabel = item.effort === 'high' ? 'Heavy Trek Day' : 'Focused Sightseeing Day';
+          } else {
+            overflowItems.push(item);
+          }
+        }
+      });
     }
 
     const itinerary = dayBuckets.map((b) => {
-      const titles = b.items.map((x) => x.name);
+      const uniqueNames = [...new Set(b.entries.map((e) => e.item.name))];
       const eventTag = b.dayEvent ? ` · Event: ${b.dayEvent.name}` : '';
       const eventNote = b.dayEvent
         ? ` [Road & Delay Alert: ${b.dayEvent.roadAlert} ${b.dayEvent.delayNote}]`
         : '';
-      const baseDetails =
-        b.items.length > 0
-          ? b.items
-              .map((x) => `${x.name} (${x.durationHours}h): ${BLURB[x.name] || `Explore ${x.name}.`}`)
-              .join(' ')
-          : b.isRecoveryBuffer
-          ? 'Light rest & recovery after the climb—avoiding back-to-back heavy stops.'
-          : 'Open rest / buffer time so your trip is not rushed.';
+
+      const detailParts = b.entries.map((entry) => {
+        const { item, subDayIndex, totalSubDays } = entry;
+        const multiPlans = DAY_PLANS_BY_DEST[item.name];
+        const activityText =
+          multiPlans && multiPlans[subDayIndex]
+            ? multiPlans[subDayIndex]
+            : BLURB[item.name] || `Explore the highlights and local culture of ${item.name}.`;
+
+        const showRoadTransfer = subDayIndex === 0 && legMap[item.name];
+        const roadLeg = showRoadTransfer
+          ? ` [OSRM Road Transfer from ${legMap[item.name].from}: ${legMap[item.name].driveText}${
+              legMap[item.name].kmText ? ` · ${legMap[item.name].kmText}` : ''
+            }]`
+          : '';
+
+        const dayFocus =
+          totalSubDays > 1 ? ` (Focus ${subDayIndex + 1} of ${totalSubDays} in ${item.name})` : '';
+
+        return `${item.name}${dayFocus}: ${activityText}${roadLeg}`;
+      });
+
+      // Travel-smart insight for each day
+      const firstEntry = b.entries[0];
+      const smartInsight = b.dayEvent
+        ? `Depart 45–60 min early due to ${b.dayEvent.name} traffic.`
+        : firstEntry?.isClimbDay
+        ? 'Start by 2:00 AM for sunrise; keep afternoon free for muscle recovery.'
+        : firstEntry?.isPostClimbRecovery
+        ? 'Low-impact scenic pace after your climb; hydrate and avoid long drives.'
+        : firstEntry && firstEntry.subDayIndex === 0 && legMap[firstEntry.item.name]
+        ? 'Leave after breakfast (8:00 AM) to beat inter-city highway traffic and arrive by lunch.'
+        : 'Start outdoor landmarks before 8:30 AM for cooler weather and fewer crowds.';
 
       return {
         day: `Day ${b.dayNumber} (${b.dateLabel})`,
-        title:
-          (titles.length
-            ? `${titles.join(' + ')} (${b.usedHours}h est.)`
-            : b.isRecoveryBuffer
-            ? 'Post-Climb Rest & Recovery'
-            : 'Rest & Buffer Day') + eventTag,
+        title: `${uniqueNames.join(' + ')} (${b.usedHours}h est.)${eventTag}`,
         pacing: b.pacingLabel,
-        note: b.items[0]?.note || (b.isRecoveryBuffer ? 'Recovery pace after heavy trek.' : 'Relaxed pace.'),
-        details: baseDetails + eventNote
+        note: smartInsight,
+        details: detailParts.join(' ') + eventNote
       };
     });
 
@@ -446,103 +700,135 @@ export default function Planner() {
     return { itinerary, overflowItems, recommendedDays };
   };
 
-  const runPrediction = () => {
+  const runPrediction = async () => {
     setSixMode('loading');
-    setTimeout(() => {
-      const nights = nightsBetween();
-      const daysCount = Math.max(1, nights);
-      const hasHikingAct = state.acts.includes('Hiking');
-      const activeEvents = getEventsInRange(state.start, state.end);
 
-      const base = { 'Mid-Range': 85, 'Luxury': 220, 'Boutique': 140 }[state.tier] || 100;
-      const pp = nights * base + state.dests.length * 35 + state.acts.length * 25;
-      const total = pp * state.adults + pp * 0.6 * state.children;
-      const month = state.start ? state.start.getMonth() + 1 : 1;
+    const nights = nightsBetween();
+    const daysCount = Math.max(1, nights);
+    const hasHikingAct = state.acts.includes('Hiking');
+    const activeEvents = getEventsInRange(state.start, state.end);
+    const month = state.start ? state.start.getMonth() + 1 : 1;
 
-      const { itinerary, overflowItems, recommendedDays } = buildSmartItinerary(
-        state.dests,
-        daysCount,
-        hasHikingAct
+    // Fetch real OSRM road driving matrix across selected destinations
+    const coords = state.dests.map((d) => DEST_COORDS[d]).filter(Boolean);
+    const osrmMatrix = coords.length >= 2 ? await getOsrmTravelMatrix(coords) : null;
+
+    let totalRoadSeconds = 0;
+    let totalRoadMeters = 0;
+    const legMap = {};
+
+    for (let i = 0; i < state.dests.length - 1; i++) {
+      const durSec = osrmMatrix?.durations?.[i]?.[i + 1];
+      const distM = osrmMatrix?.distances?.[i]?.[i + 1];
+      if (typeof durSec === 'number' && !Number.isNaN(durSec)) {
+        totalRoadSeconds += durSec;
+        if (typeof distM === 'number' && !Number.isNaN(distM)) {
+          totalRoadMeters += distM;
+        }
+        legMap[state.dests[i + 1]] = {
+          from: state.dests[i],
+          driveText: formatDriveTime(durSec),
+          kmText: formatRoadKm(distM)
+        };
+      }
+    }
+
+    const hotels = computeHotelsForDests(state.dests, state.tier, month, state.stays);
+    const avgHotelNightly = hotels.length
+      ? hotels.reduce((sum, h) => sum + h.price_per_night_usd, 0) / hotels.length
+      : 100;
+
+    // Cost per person reflects destination-specific hotel rates, activities, and road distance
+    const roadTransportPp = totalRoadMeters > 0 ? Math.round((totalRoadMeters / 1000) * 0.22) : state.dests.length * 35;
+    const pp = Math.round(nights * (avgHotelNightly * 0.65) + roadTransportPp + state.acts.length * 25);
+    const total = pp * state.adults + pp * 0.6 * state.children;
+
+    const { itinerary, overflowItems, recommendedDays } = buildSmartItinerary(
+      state.dests,
+      daysCount,
+      hasHikingAct,
+      legMap
+    );
+
+    let score = state.budget >= pp ? Math.min(92, 72 + (state.budget / pp - 1) * 30) : 72 * (state.budget / pp);
+    const notes = [];
+    const eventAlerts = [];
+    const wet = [];
+
+    state.dests.forEach((d) => {
+      if (GOOD[d] && !GOOD[d].includes(month)) wet.push(d);
+    });
+
+    score -= wet.length * 6;
+    score -= overflowItems.length * 8;
+    score -= activeEvents.length * 6;
+
+    activeEvents.forEach((ev) => {
+      eventAlerts.push({
+        title: `${ev.name} (${ev.label})`,
+        roadClosure: ev.roadAlert,
+        routeIssue: ev.routeIssue,
+        delayNote: ev.delayNote
+      });
+      notes.push(
+        `Special Event on ${ev.label} (${ev.name}): Roads may be closed/crowded, certain routes are not suitable/blocked, and travel will be late/delayed.`
       );
+    });
 
-      let score = state.budget >= pp ? Math.min(92, 72 + (state.budget / pp - 1) * 30) : 72 * (state.budget / pp);
-      const notes = [];
-      const eventAlerts = [];
-      const wet = [];
+    if (wet.length) {
+      notes.push(`Expect showers in ${wet.join(', ')} around your travel dates. Pack a light rain jacket.`);
+    }
+    if (
+      state.dests.some(
+        (d) => d.toLowerCase().includes("adam's peak") || d.toLowerCase().includes('sri pada')
+      )
+    ) {
+      notes.push(
+        "Adam's Peak (Sri Pada) takes 8.5 hrs round-trip with heavy stair effort—we dedicate a climb day and balance adjacent days."
+      );
+    }
+    if (overflowItems.length > 0) {
+      notes.push(
+        `${overflowItems.map((o) => o.name).join(', ')} could not fit comfortably within ${daysCount} day(s). Consider ${recommendedDays} days.`
+      );
+    }
+    if (state.budget < pp) {
+      notes.push('Your budget is below the estimated cost. Consider fewer nights or a Mid-Range tier.');
+    }
+    if (state.children > 0) {
+      notes.push('Travelling with children: we will prefer family rooms and shorter drives.');
+    }
 
-      state.dests.forEach((d) => {
-        if (GOOD[d] && !GOOD[d].includes(month)) wet.push(d);
-      });
+    const hops = Math.max(0, state.dests.length - 1);
+    const travelHours =
+      hops === 0
+        ? 0
+        : totalRoadSeconds > 0
+        ? Math.round((totalRoadSeconds / 3600) * 10) / 10
+        : Math.round(hops * 2.8 * 10) / 10;
 
-      score -= wet.length * 6;
-      score -= overflowItems.length * 8;
-      score -= activeEvents.length * 6;
+    score = Math.max(20, Math.min(96, Math.round(score - hops * 1.5)));
 
-      activeEvents.forEach((ev) => {
-        eventAlerts.push({
-          title: `${ev.name} (${ev.label})`,
-          roadClosure: ev.roadAlert,
-          routeIssue: ev.routeIssue,
-          delayNote: ev.delayNote
-        });
-        notes.push(
-          `Special Event on ${ev.label} (${ev.name}): Roads may be closed/crowded, certain routes are not suitable/blocked, and travel will be late/delayed.`
-        );
-      });
-
-      if (wet.length) {
-        notes.push(`Expect showers in ${wet.join(', ')} around your travel dates. Pack a light rain jacket.`);
-      }
-      if (
-        state.dests.some(
-          (d) => d.toLowerCase().includes("adam's peak") || d.toLowerCase().includes('sri pada')
-        )
-      ) {
-        notes.push(
-          "Adam's Peak (Sri Pada) takes 8.5 hrs round-trip with heavy stair effort—we do not pack 3 full stops onto the climb day."
-        );
-      }
-      if (overflowItems.length > 0) {
-        notes.push(
-          `${overflowItems.map((o) => o.name).join(', ')} could not fit comfortably within ${daysCount} day(s). Consider ${recommendedDays} days.`
-        );
-      }
-      if (state.budget < pp) {
-        notes.push('Your budget is below the estimated cost. Consider fewer nights or a Mid-Range tier.');
-      }
-      if (state.children > 0) {
-        notes.push('Travelling with children: we will prefer family rooms and shorter drives.');
-      }
-
-      const hops = Math.max(0, state.dests.length - 1);
-      score = Math.max(20, Math.min(96, Math.round(score - hops * 1.5)));
-
-      const hotels = state.dests.slice(0, 4).map((d) => ({
-        name: `${state.tier} stay in ${d}`,
-        location: d,
-        price_per_night_usd: Math.round(base * 1.4)
-      }));
-
-      setPrediction({
-        fit_score: score,
-        predicted_cost_usd_per_person: pp,
-        cost_low: pp * 0.88,
-        cost_high: pp * 1.12,
-        total_cost_usd: total,
-        best_season: wet.length ? 'Dec – Mar' : 'Your dates',
-        weather: wet.length ? 'Some wet weather likely' : 'Mostly favourable',
-        travel_hours: Math.round(hops * 2.8 * 10) / 10,
-        eventAlerts,
-        summary: `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, covering ${state.dests.join(', ')}.`,
-        hotels,
-        itinerary,
-        overflow: overflowItems.map((o) => o.name),
-        recommendedDays,
-        notes: notes.length ? notes : ['Your plan looks well balanced for the season and budget.'],
-        source: 'smart-engine'
-      });
-      setSixMode('result');
-    }, 900);
+    setPrediction({
+      fit_score: score,
+      predicted_cost_usd_per_person: pp,
+      cost_low: pp * 0.88,
+      cost_high: pp * 1.12,
+      total_cost_usd: total,
+      best_season: wet.length ? 'Dec – Mar' : 'Your dates',
+      weather: wet.length ? 'Some wet weather likely' : 'Mostly favourable',
+      travel_hours: travelHours,
+      total_road_km: totalRoadMeters > 0 ? Math.round(totalRoadMeters / 1000) : null,
+      eventAlerts,
+      summary: `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, covering ${state.dests.join(', ')}.`,
+      hotels,
+      itinerary,
+      overflow: overflowItems.map((o) => o.name),
+      recommendedDays,
+      notes: notes.length ? notes : ['Your plan looks well balanced for the season, route pacing, and budget.'],
+      source: 'smart-engine'
+    });
+    setSixMode('result');
   };
 
   const handleSubmit = async () => {
@@ -576,7 +862,6 @@ export default function Planner() {
 
     setSubscribing(true);
     try {
-      // 1. Save subscriber data to Supabase Database
       const { error } = await supabase
         .from('subscribers')
         .insert([{ name: subscriberName.trim(), email: subscriberEmail.trim() }]);
@@ -588,7 +873,6 @@ export default function Planner() {
           alert('Subscription failed: ' + error.message);
         }
       } else {
-        // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           if (typeof emailjs !== 'undefined') {
             await emailjs.send(
@@ -966,14 +1250,14 @@ export default function Planner() {
             <div className="plan-card plan-center">
               <div className="plan-spinner"></div>
               <h2 className="plan-title big" data-i18n="analysing_trip">Analysing your trip…</h2>
-              <p className="plan-note" data-i18n="ai_model_checking">Checking trek effort, Poya/Vesak/national events, road closures, route delays, weather, and budget.</p>
+              <p className="plan-note" data-i18n="ai_model_checking">Checking trek effort, OSRM road travel times, Poya/Vesak/national events, destination hotel rates, and budget.</p>
             </div>
           )}
 
           {sixMode === 'result' && prediction && (
             <div>
               <h2 className="plan-title big" data-i18n="your_trip_prediction">Your Trip Prediction</h2>
-              <p className="plan-src">{prediction.source === 'smart-engine' ? 'Effort-, event- & time-aware schedule' : 'Live prediction'}</p>
+              <p className="plan-src">{prediction.source === 'smart-engine' ? 'Effort-, OSRM- & event-aware schedule' : 'Live prediction'}</p>
 
               <div className="plan-card plan-score-card">
                 <div className="plan-ring" style={{ '--p': Math.round(prediction.fit_score) }}>
@@ -981,7 +1265,7 @@ export default function Planner() {
                 </div>
                 <div className="plan-score-info">
                   <h3>{prediction.fit_score >= 80 ? 'Excellent match' : 'Good match'}</h3>
-                  <p data-i18n="plan_fit_note">Evaluated for trek effort, special event road closures, travel delays, season, and budget.</p>
+                  <p data-i18n="plan_fit_note">Evaluated for trek effort, OSRM road distances, special event road closures, season, and destination pricing.</p>
                 </div>
               </div>
 
@@ -989,7 +1273,11 @@ export default function Planner() {
                 <div className="plan-stat"><small data-i18n="predicted_cost">Predicted cost</small><b>${Math.round(prediction.predicted_cost_usd_per_person).toLocaleString()}</b><span>per person</span></div>
                 <div className="plan-stat"><small data-i18n="group_total">Group total</small><b>${Math.round(prediction.total_cost_usd).toLocaleString()}</b><span>all travellers</span></div>
                 <div className="plan-stat"><small data-i18n="best_season">Best season</small><b>{prediction.best_season}</b><span>{prediction.weather}</span></div>
-                <div className="plan-stat"><small data-i18n="road_travel">Road travel</small><b>{prediction.travel_hours} h</b><span>between stops</span></div>
+                <div className="plan-stat">
+                  <small data-i18n="road_travel">Road travel</small>
+                  <b>{prediction.travel_hours} h</b>
+                  <span>{prediction.total_road_km ? `${prediction.total_road_km} km via OSRM` : 'between stops'}</span>
+                </div>
               </div>
 
               {prediction.eventAlerts?.length > 0 && (
@@ -1383,30 +1671,28 @@ export default function Planner() {
         <div className="footer-block">
           <h3 className="footer-heading">OUR OFFICE</h3>
           <ul className="footer-contact-list">
-          <ul className="footer-contact-list">
-           <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
-             <span>Hotline: +94 85 345 3454</span>
-           </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <span>Hotline: +94 85 345 3454</span>
+            </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+              <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>General: +94 11 478 6784</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Chat On WhatsApp</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>info@lankastay.com</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Sri Lanka</span>
-              </li>
-              </ul>
-            </ul>
-           </div>
+            </li>
+          </ul>
+        </div>
 
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>

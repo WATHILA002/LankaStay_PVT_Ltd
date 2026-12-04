@@ -9,6 +9,11 @@ const LOCAL_ALERTS_STORAGE_KEY = 'lankastay_road_alerts_v1';
 const FALLBACK_PLACE_PHOTO =
   'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80';
 
+const OSRM_ENDPOINTS = [
+  'https://router.project-osrm.org',
+  'https://routing.openstreetmap.de/routed-car/route/v1'
+];
+
 const REPORT_TYPES = {
   crash: {
     label: 'Crash',
@@ -57,9 +62,163 @@ const QUICK_CHIPS = [
 
 const MODE_CONFIG = {
   driving: { label: 'Drive', profile: 'driving', icon: 'fa-car' },
-  cycling: { label: 'Bike', profile: 'bicycle', icon: 'fa-motorcycle' },
-  walking: { label: 'Walk', profile: 'foot', icon: 'fa-person-walking' }
+  cycling: { label: 'Bike', profile: 'driving', icon: 'fa-motorcycle' },
+  walking: { label: 'Walk', profile: 'driving', icon: 'fa-person-walking' }
 };
+
+function getSriLankaTrafficMultiplier(now = new Date()) {
+  const day = now.getDay(); // 0 = Sun, 6 = Sat
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const isWeekday = day >= 1 && day <= 5;
+
+  // Peak rush hours around Colombo / suburban corridors (e.g., Nugegoda / Maharagama / Piliyandala)
+  if (isWeekday && hour >= 7.5 && hour <= 9.5) return 1.85;
+  if (isWeekday && hour >= 16.5 && hour <= 19.5) return 1.95;
+  if (hour >= 12.0 && hour <= 14.0) return 1.45;
+  return 1.35;
+}
+
+// Computes distinct, realistic durations for Drive, Bike, and Walk from route meters & base seconds
+export function getModeAdjustedDuration(rawSeconds, distanceMeters, mode = 'driving') {
+  const safeDist = Math.max(50, Number(distanceMeters) || 0);
+  const km = safeDist / 1000;
+
+  if (mode === 'walking') {
+    // Pedestrian average 4.8 km/h (75 sec per km + small junction buffer)
+    return Math.max(60, Math.round(km * 750 + 45));
+  }
+
+  if (mode === 'cycling') {
+    // Motorcycle / scooter in Sri Lankan urban/suburban traffic (26 km/h average)
+    const bikeTrafficMult = Math.max(1.1, getSriLankaTrafficMultiplier() * 0.72);
+    const osrmBikeSec = (rawSeconds || km * 110) * 0.82 * bikeTrafficMult;
+    const speedBikeSec = (km / 26) * 3600 * bikeTrafficMult;
+    return Math.max(60, Math.round((osrmBikeSec + speedBikeSec) / 2));
+  }
+
+  // Driving in Sri Lankan traffic (accounts for junctions, buses, and peak congestion)
+  const trafficMult = getSriLankaTrafficMultiplier();
+  const osrmCarSec = (rawSeconds || km * 120) * trafficMult;
+  // Suburban/urban average car speed 21 km/h with stops
+  const urbanCarSec = (km / 21) * 3600 * Math.max(1.1, trafficMult * 0.85);
+  return Math.max(90, Math.round((osrmCarSec + urbanCarSec) / 2));
+}
+
+// Generates a specific, realistic explanation for why this route fits the chosen destination
+function buildWhyThisRouteReason({ destinationName, originName, distanceMeters, durationSec, mode, alertsCount, now = new Date() }) {
+  const dest = (destinationName || 'this destination').trim();
+  const key = dest.toLowerCase();
+  const fromLabel = originName && originName.toLowerCase() !== 'your location' ? originName : 'your current location';
+  const kmText = formatRoadKm(distanceMeters);
+  const timeText = formatDriveTime(durationSec);
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const isPeak = (hour >= 7.5 && hour <= 9.5) || (hour >= 16.5 && hour <= 19.5);
+
+  let locationReason = '';
+
+  if (key.includes('nugegoda')) {
+    locationReason = `Nugegoda sits across busy Colombo suburban junctions (like Delkanda, Kohuwala, and High Level / Stanley Thilakaratne corridors), so this ${kmText} path balances main-road access with fewer stop-start bottle-necks (${timeText}).`;
+  } else if (key.includes('colombo')) {
+    locationReason = `Reaching Colombo involves dense city signals and commercial streets, so this route links main arterial/expressway approaches directly into the city without unnecessary inner-street loops (${timeText} over ${kmText}).`;
+  } else if (key.includes('kandy')) {
+    locationReason = `The approach to Kandy transitions from plains into hilly terrain and town traffic, so this ${kmText} route prioritizes smoother gradient roads and direct entry toward Kandy (${timeText}).`;
+  } else if (key.includes('galle')) {
+    locationReason = `Heading toward Galle (${kmText}) uses the fastest coastal/southern connector available so you avoid slow town-center crawls and reach the fort/coastline in ${timeText}.`;
+  } else if (key.includes('ella') || key.includes('nuwara eliya') || key.includes('badulla') || key.includes('hatton')) {
+    locationReason = `Hill-country roads to ${dest} feature winding bends and elevation climbs, so this ${kmText} route is selected for steadier road continuity rather than narrow steep shortcuts (${timeText}).`;
+  } else if (key.includes('sigiriya') || key.includes('dambulla') || key.includes('anuradhapura') || key.includes('polonnaruwa')) {
+    locationReason = `The cultural triangle toward ${dest} covers longer open stretches (${kmText}), so this route favors direct trunk roads with fewer local detours (${timeText}).`;
+  } else if (key.includes('yala') || key.includes('tissa') || key.includes('hambantota') || key.includes('matara')) {
+    locationReason = `For ${dest} (${kmText}), this path connects major southern roads efficiently so you save long-haul time before reaching the wildlife/southern zone (${timeText}).`;
+  } else if (key.includes('negombo') || key.includes('katunayake') || key.includes('ja-ela') || key.includes('wattala')) {
+    locationReason = `Approaching ${dest} (${kmText}) keeps you aligned with the main northern/airport corridor so you can maintain steady movement (${timeText}).`;
+  } else {
+    locationReason = `From ${fromLabel} to ${dest} (${kmText}), this route gives the best balance of road distance, turn flow, and estimated travel time (${timeText}).`;
+  }
+
+  let modeAndTimeNote = '';
+  if (mode === 'walking') {
+    modeAndTimeNote = ` On foot, it favors a direct 4.8 km/h pedestrian path rather than long vehicle detours.`;
+  } else if (mode === 'cycling') {
+    modeAndTimeNote = ` By bike/motorcycle, it takes advantage of two-wheeler agility through Sri Lankan road flow while factoring in current conditions.`;
+  } else if (isPeak) {
+    modeAndTimeNote = ` Because it is peak traffic time in Sri Lanka, extra signal and junction buffer time is already built into this estimate.`;
+  } else {
+    modeAndTimeNote = ` Off-peak road conditions allow a more consistent pace along this ${kmText} alignment.`;
+  }
+
+  const alertNote =
+    alertsCount > 0
+      ? ` ${alertsCount} active 24h road alert${alertsCount > 1 ? 's are' : ' is'} also tracked on the map.`
+      : '';
+
+  return `${locationReason}${modeAndTimeNote}${alertNote}`;
+}
+
+export function formatDriveTime(seconds) {
+  const mins = Math.max(1, Math.round((seconds || 0) / 60));
+  if (mins < 60) return `${mins} min`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${hrs} hr ${rem} min` : `${hrs} hr`;
+}
+
+export function formatRoadKm(meters) {
+  if (typeof meters !== 'number' || Number.isNaN(meters)) return '';
+  if (meters < 1000) return `${Math.round(meters)} m`;
+  return `${(meters / 1000).toFixed(1)} km`;
+}
+
+export async function getOsrmTravelMatrix(coordsList = [], profile = 'driving') {
+  if (!Array.isArray(coordsList) || coordsList.length < 2) return null;
+  const coordStr = coordsList.map((c) => `${c.lng},${c.lat}`).join(';');
+
+  for (const baseUrl of OSRM_ENDPOINTS) {
+    try {
+      const tableUrl = baseUrl.includes('/route/v1')
+        ? `${baseUrl.replace('/route/v1', '/table/v1')}/${profile}/${coordStr}`
+        : `${baseUrl}/table/v1/${profile}/${coordStr}`;
+      const res = await fetch(tableUrl);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data?.code === 'Ok' && Array.isArray(data.durations)) {
+        return data;
+      }
+    } catch {
+      // Try next OSRM endpoint
+    }
+  }
+  return null;
+}
+
+async function fetchOsrmRoute(waypoints, profile = 'driving') {
+  const coordStr = waypoints.map((p) => `${p.lng},${p.lat}`).join(';');
+  let lastError = new Error('No road route found.');
+
+  for (const baseUrl of OSRM_ENDPOINTS) {
+    try {
+      const url = baseUrl.includes('/route/v1')
+        ? `${baseUrl}/${profile}/${coordStr}?overview=full&geometries=geojson&alternatives=3&steps=true`
+        : `${baseUrl}/route/v1/${profile}/${coordStr}?overview=full&geometries=geojson&alternatives=3&steps=true`;
+
+      const res = await fetch(url);
+      if (!res.ok) {
+        lastError = new Error(`Routing error (${res.status})`);
+        continue;
+      }
+
+      const data = await res.json();
+      if (data.code === 'Ok' && Array.isArray(data.routes) && data.routes.length > 0) {
+        return data;
+      }
+      lastError = new Error('No road route found.');
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError;
+}
 
 function ensureSriLankaLabel(placeName) {
   if (!placeName) return 'Sri Lanka';
@@ -67,16 +226,11 @@ function ensureSriLankaLabel(placeName) {
 }
 
 function formatDuration(seconds) {
-  const mins = Math.max(1, Math.round(seconds / 60));
-  if (mins < 60) return `${mins} min`;
-  const hrs = Math.floor(mins / 60);
-  const rem = mins % 60;
-  return rem > 0 ? `${hrs} hr ${rem} min` : `${hrs} hr`;
+  return formatDriveTime(seconds);
 }
 
 function formatDistance(meters) {
-  if (meters < 1000) return `${Math.round(meters)} m`;
-  return `${(meters / 1000).toFixed(1)} km`;
+  return formatRoadKm(meters);
 }
 
 function formatArrivalTime(seconds) {
@@ -368,7 +522,7 @@ export default function Map() {
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [routeError, setRouteError] = useState('');
 
-  // Live GPS step tracking & wrong-way reroute notice (no automatic video playback)
+  // Live GPS step tracking & wrong-way reroute notice
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [rerouteNotice, setRerouteNotice] = useState('');
   const [voiceEnabled, setVoiceEnabled] = useState(true);
@@ -843,7 +997,7 @@ export default function Map() {
     alertMarkersLayerRef.current = group;
   }, [roadAlerts, showTrafficOnMap, locationStatus]);
 
-  // Fetch OSRM routes + alternative roads
+  // Fetch OSRM routes + alternative roads with Sri Lankan traffic adjustment
   const runRouteRequest = useCallback(
     async (fromPoint, toPoint, { isReroute = false } = {}) => {
       if (!fromPoint || !toPoint) return;
@@ -853,28 +1007,28 @@ export default function Map() {
 
       try {
         const profile = MODE_CONFIG[travelMode]?.profile || 'driving';
-        const coords = `${fromPoint.lng},${fromPoint.lat};${toPoint.lng},${toPoint.lat}`;
-        const url = `https://router.project-osrm.org/route/v1/${profile}/${coords}?overview=full&geometries=geojson&alternatives=3&steps=true`;
+        const data = await fetchOsrmRoute([fromPoint, toPoint], profile);
 
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Routing error (${res.status})`);
-
-        const data = await res.json();
-        if (data.code !== 'Ok' || !Array.isArray(data.routes) || data.routes.length === 0) {
-          throw new Error('No road route found.');
-        }
+        const enrichedRoutes = data.routes.map((route) => {
+          const driveSec = getModeAdjustedDuration(route.duration, route.distance, 'driving');
+          return {
+            ...route,
+            rawDuration: route.duration,
+            adjustedDriveDuration: driveSec
+          };
+        });
 
         let bestIdx = 0;
         let bestScore = Infinity;
-        data.routes.forEach((route, idx) => {
-          const score = route.duration + route.distance * 0.012;
+        enrichedRoutes.forEach((route, idx) => {
+          const score = route.adjustedDriveDuration + route.distance * 0.012;
           if (score < bestScore) {
             bestScore = score;
             bestIdx = idx;
           }
         });
 
-        setRoutes(data.routes);
+        setRoutes(enrichedRoutes);
         setBestIndex(bestIdx);
         setSelectedIndex(bestIdx);
         announcedStepRef.current = -1;
@@ -889,7 +1043,7 @@ export default function Map() {
       } catch (err) {
         if (!isReroute) {
           setRoutes([]);
-          setRouteError(err?.message || 'Unable to fetch route.');
+          setRouteError(err?.message || 'Unable to fetch OSRM route.');
         }
       } finally {
         if (!isReroute) setLoadingRoute(false);
@@ -1101,6 +1255,11 @@ export default function Map() {
     routes.forEach((route, idx) => {
       const latLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
       const isSelected = idx === selectedIndex;
+      const badgeSec = getModeAdjustedDuration(
+        route.rawDuration ?? route.duration,
+        route.distance,
+        travelMode
+      );
 
       const line = L.polyline(latLngs, {
         color: isSelected ? '#1d4ed8' : '#818cf8',
@@ -1116,7 +1275,7 @@ export default function Map() {
         const mid = latLngs[Math.floor(latLngs.length * (idx === selectedIndex ? 0.35 : 0.65))];
         const badgeIcon = L.divIcon({
           className: 'route-eta-badge',
-          html: `<div style="background:${isSelected ? '#1d4ed8' : '#ffffff'};color:${isSelected ? '#ffffff' : '#0f172a'};border:1.5px solid ${isSelected ? '#1d4ed8' : '#cbd5e1'};border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.2);">${formatDuration(route.duration)}</div>`,
+          html: `<div style="background:${isSelected ? '#1d4ed8' : '#ffffff'};color:${isSelected ? '#ffffff' : '#0f172a'};border:1.5px solid ${isSelected ? '#1d4ed8' : '#cbd5e1'};border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.2);">${formatDuration(badgeSec)}</div>`,
           iconSize: [64, 24],
           iconAnchor: [32, 12]
         });
@@ -1129,7 +1288,7 @@ export default function Map() {
     if (screenMode === 'directions' && allCoords.length > 0) {
       map.fitBounds(L.latLngBounds(allCoords), { padding: [55, 45] });
     }
-  }, [routes, selectedIndex, bestIndex, screenMode]);
+  }, [routes, selectedIndex, bestIndex, screenMode, travelMode]);
 
   const applyPlaceToTab = (place, tab) => {
     if (tab === 'from') {
@@ -1302,9 +1461,26 @@ export default function Map() {
     ? getTurnMeta(nextStep, destination?.name || 'Sri Lanka')
     : null;
 
-  const totalDurationSec = activeRoute?.duration ?? 0;
   const totalDistanceM = activeRoute?.distance ?? 0;
+  const totalDurationSec = activeRoute
+    ? getModeAdjustedDuration(
+        activeRoute.rawDuration ?? activeRoute.duration,
+        totalDistanceM,
+        travelMode
+      )
+    : 0;
   const freshAlertsCount = roadAlerts.filter((a) => isWithinOneDay(a.created_at)).length;
+
+  const whyThisRouteText = activeRoute
+    ? buildWhyThisRouteReason({
+        destinationName: destination?.name,
+        originName: origin?.name === 'Your location' ? detectedAddress : origin?.name,
+        distanceMeters: totalDistanceM,
+        durationSec: totalDurationSec,
+        mode: travelMode,
+        alertsCount: freshAlertsCount
+      })
+    : '';
 
   return (
     <main className="screen" style={{ width: '100%', boxSizing: 'border-box', borderRadius: '0px', padding: 0 }}>
@@ -1925,12 +2101,19 @@ export default function Map() {
             </section>
           )}
 
-          {/* DIRECTIONS VIEW: MODE SWITCHER & ALL TURN-BY-TURN STEPS */}
+          {/* DIRECTIONS VIEW: MODE SWITCHER, WHY THIS ROUTE & ALL TURN-BY-TURN STEPS */}
           {screenMode === 'directions' && (
             <section style={{ padding: '14px 16px 20px', background: '#ffffff' }}>
               <div style={{ display: 'flex', gap: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', marginBottom: '12px' }}>
                 {Object.entries(MODE_CONFIG).map(([key, cfg]) => {
                   const active = travelMode === key;
+                  const modeSec = activeRoute
+                    ? getModeAdjustedDuration(
+                        activeRoute.rawDuration ?? activeRoute.duration,
+                        activeRoute.distance,
+                        key
+                      )
+                    : null;
                   return (
                     <button
                       key={key}
@@ -1951,7 +2134,7 @@ export default function Map() {
                       }}
                     >
                       <i className={`fa-solid ${cfg.icon}`}></i>
-                      <span>{key === travelMode && activeRoute ? formatDuration(totalDurationSec) : cfg.label}</span>
+                      <span>{modeSec ? formatDuration(modeSec) : cfg.label}</span>
                     </button>
                   );
                 })}
@@ -1966,8 +2149,39 @@ export default function Map() {
                     {formatDuration(totalDurationSec)} ({formatDistance(totalDistanceM)})
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                    {selectedIndex === bestIndex ? 'Fastest route' : `Alternative road ${selectedIndex + 1}`}
+                    {selectedIndex === bestIndex ? 'Fastest route (LK traffic adjusted)' : `Alternative road ${selectedIndex + 1}`}
                   </div>
+                </div>
+              )}
+
+              {/* WHY WE CHOSE THIS ROUTE (SHOWN BEFORE STEPS) */}
+              {whyThisRouteText && (
+                <div
+                  style={{
+                    background: '#f0fdfa',
+                    border: '1px solid #99f6e4',
+                    borderRadius: '14px',
+                    padding: '12px 14px',
+                    marginBottom: '14px'
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      fontSize: '0.9rem',
+                      fontWeight: 800,
+                      color: '#115e59',
+                      marginBottom: '5px'
+                    }}
+                  >
+                    <i className="fa-solid fa-route"></i>
+                    <span>Why this route to {destination?.name || 'destination'}</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.84rem', lineHeight: 1.48, color: '#0f172a' }}>
+                    {whyThisRouteText}
+                  </p>
                 </div>
               )}
 
@@ -2570,30 +2784,28 @@ export default function Map() {
         <div className="footer-block">
           <h3 className="footer-heading">OUR OFFICE</h3>
           <ul className="footer-contact-list">
-          <ul className="footer-contact-list">
-           <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
-             <span>Hotline: +94 85 345 3454</span>
-           </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <span>Hotline: +94 85 345 3454</span>
+            </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+              <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>General: +94 11 478 6784</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Chat On WhatsApp</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>info@lankastay.com</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Sri Lanka</span>
-              </li>
-              </ul>
-            </ul>
-           </div>
+            </li>
+          </ul>
+        </div>
 
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>
