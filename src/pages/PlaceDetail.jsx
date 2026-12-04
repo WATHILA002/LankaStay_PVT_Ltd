@@ -83,7 +83,7 @@ const placesData = {
   kandy: {
     title: "Kandy",
     subtitle: "Cultural capital & Temple of the Sacred Tooth Relic",
-    image: assetUrl("https://tse1.mm.bing.net/th/id/OIP.F8J5taXv5Mjqqk98kYpTEQHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
+    image: assetUrl("https://media.istockphoto.com/id/2263940790/photo/sri-lanka-kandy-temple-of-the-tooth-night-view-of-illuminated-octagonal-tower.jpg?s=612x612&w=0&k=20&c=WcOKs9Tj5JYSKlq5G-VCuxJaVfxpINejwsBDVoqg3zA="),
     rating: "4.7 (2.8k reviews)",
     bestTime: "1-2 Days",
     entryFeeText: "LKR 2,000",
@@ -93,16 +93,18 @@ const placesData = {
     thingsToDo: ["Visit Temple of the Tooth", "Stroll around Kandy Lake", "Explore Peradeniya Botanical Gardens", "Shop at Kandy City Center"],
     mapQuery: "Temple of the Sacred Tooth Relic Kandy Sri Lanka",
     gallery: [
-      assetUrl("https://tse1.mm.bing.net/th/id/OIP.Ubp9AMxk7mIwncJrUOHt3gHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
-      assetUrl("https://tse2.mm.bing.net/th/id/OIP.uQdl0TNW0sUOX0K5SCs4MAHaEl?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
-      assetUrl("https://tse4.mm.bing.net/th/id/OIP.Luf7zDslik0QuS6ALkja3AHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
+      assetUrl("https://media.istockphoto.com/id/2303736175/photo/temple-of-the-sacred-tooth-relic-in-kandy-sri-lanka-displaying-white-buddhist-architecture-a.jpg?s=612x612&w=0&k=20&c=hLJEKS9d5d6t2MspfEhbpDNAsZ7ddTQdK_folnGvcyo="),
+      assetUrl("https://media.istockphoto.com/id/502631824/photo/temple-of-the-tooth-kandy-sri-lanka.jpg?s=612x612&w=0&k=20&c=2ltjIh94gedLEJ0rgu8djEXhrfatIcVBZCH6WVr3z0k="),
+      assetUrl("https://media.istockphoto.com/id/514229790/photo/daily-hustle-and-bustle-on-the-street-in-the-kandy.jpg?s=612x612&w=0&k=20&c=zmxLWkgIeleGj1BDDXbKenCj_nnwewWii5nzXV1eK9o="),
       assetUrl("https://www.andbeyond.com/wp-content/uploads/sites/5/kandy-3.jpg"),
-      assetUrl("https://tse2.mm.bing.net/th/id/OIP.1aXUZQxzzQrEgLg35FbMGQHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
-      assetUrl("https://tse3.mm.bing.net/th/id/OIP.Za_z8F2tdt7D9efXhqrcDAHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"),
+      assetUrl("https://media.istockphoto.com/id/1225406137/photo/young-prayer-woman-with-sri-lankan-sari-is-praying-in-front-of-sri-dalada-maligwa-temple.jpg?s=612x612&w=0&k=20&c=ygmaVMtL8nH095bTXlPNIPuQloqlR1KcO-JT8XBk2bg="),
+      assetUrl("https://media.istockphoto.com/id/1474551695/photo/a-majestic-tusker-nadungamuwe-raja-in-esala-perahera-sri-lanka.jpg?s=612x612&w=0&k=20&c=wDppkxZt69HxmcGZ_EJgzvHXyigVonZl94vC6dOd7qc="),
       assetUrl("https://th.bing.com/th/id/R.8917a777357dde5aed49aa53d6d6dd04?rik=35WKb7CufuuLDw&pid=ImgRaw&r=0"),
       assetUrl("https://tse4.mm.bing.net/th/id/OIP.3X_kI-DlMjob2PBa39SQLAHaFq?r=0&w=600&h=459&rs=1&pid=ImgDetMain&o=7&rm=3"),
       assetUrl("https://esalaperahera.com/wp-content/uploads/2026/04/Kandy-MPH-03.webp"),
-      assetUrl("https://tse1.mm.bing.net/th/id/OIF.hqSIktyfWfGyI82nK7vY3g?r=0&rs=1&pid=ImgDetMain&o=7&rm=3")
+      assetUrl("https://media.istockphoto.com/id/519705262/photo/masks-and-dalada-maligawa-kandy-temple-view-sri-lanka.jpg?s=612x612&w=0&k=20&c=KS3He_ahRRdHPCVsK6qqdfxZhwsyvst-g1CYhbp0u3g="),
+      assetUrl("https://media.istockphoto.com/id/615402792/photo/kandyan-dancers-during-the-show-kandy-sri-lanka.jpg?s=612x612&w=0&k=20&c=CA6CLi8z3gC8s2UlSarqSH4svXm-rOV4dnLy3ooddG0="),
+      assetUrl("https://media.istockphoto.com/id/1474551695/photo/a-majestic-tusker-nadungamuwe-raja-in-esala-perahera-sri-lanka.jpg?s=612x612&w=0&k=20&c=wDppkxZt69HxmcGZ_EJgzvHXyigVonZl94vC6dOd7qc=")
     ]
   },
   nuwara_eliya: {
