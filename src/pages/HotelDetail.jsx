@@ -763,7 +763,7 @@ export default function HotelDetail() {
           
           {/* Large Main Photo */}
           <div style={{ position: 'relative', height: '260px', width: '100%' }}>
-            <img src={activeImage} alt={hotel.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0px' }} />
+            <img src={activeImage} alt={hotel.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} />
             <span
               style={{
                 position: 'absolute',
