@@ -794,7 +794,7 @@ export default function HotelDetail() {
                   width: '100%',
                   objectFit: 'cover',
                   cursor: 'pointer',
-                  borderRadius: '0px',
+                  borderRadius: '12px',
                   border: activeImage === imgUrl ? '3px solid #1d6b4f' : '1px solid #ddd'
                 }}
               />
