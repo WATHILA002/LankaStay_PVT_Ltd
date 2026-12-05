@@ -13,7 +13,6 @@ const DESTINATIONS = [
   { name: 'Galle', durationHours: 3.5, effort: 'low' },
   { name: 'Kandy', durationHours: 3.5, effort: 'low' },
   { name: 'Yala', durationHours: 5.0, effort: 'medium' },
-  { name: 'others', durationHours: 3.0, effort: 'low' }
 ];
 
 const DEST_COORDS = {
@@ -26,7 +25,6 @@ const DEST_COORDS = {
   'Galle': { lat: 6.0535, lng: 80.2210 },
   'Kandy': { lat: 7.2906, lng: 80.6337 },
   'Yala': { lat: 6.3667, lng: 81.5167 },
-  'others': { lat: 6.9271, lng: 79.8612 }
 };
 
 // Destination-specific hotel pricing multipliers and curated stay names
@@ -103,14 +101,6 @@ const DEST_HOTEL_PROFILES = {
       'Luxury': 'Wild Coast Tented Lodge'
     }
   },
-  'others': {
-    factor: 0.95,
-    names: {
-      'Mid-Range': 'LankaStay Partner Comfort Hotel',
-      'Boutique': 'LankaStay Curated Boutique Villa',
-      'Luxury': 'LankaStay Signature Luxury Resort'
-    }
-  }
 };
 
 // Multi-day activity breakdown so multi-day stops never repeat or leave empty trailing days
@@ -466,8 +456,9 @@ export default function Planner() {
   const nightsBetween = () =>
     state.start && state.end ? Math.max(1, Math.round((state.end - state.start) / 86400000)) : 1;
 
-  // Dynamic hotel nightly price per destination based on location, season, tier, and stay type
+  // Dynamic hotel nightly price per selected known destination (skips 'others')
   const computeHotelsForDests = (dests, tier, month, stays) => {
+    const knownDests = dests.filter((d) => d !== 'others' && DEST_HOTEL_PROFILES[d]);
     const tierBase = { 'Mid-Range': 85, 'Luxury': 220, 'Boutique': 140 }[tier] || 100;
     const stayBonus = stays.includes('Villas')
       ? 1.15
@@ -477,8 +468,8 @@ export default function Planner() {
       ? 0.85
       : 1.0;
 
-    return dests.slice(0, 6).map((d, idx) => {
-      const profile = DEST_HOTEL_PROFILES[d] || DEST_HOTEL_PROFILES['others'];
+    return knownDests.slice(0, 6).map((d, idx) => {
+      const profile = DEST_HOTEL_PROFILES[d];
       const isGoodSeason = !GOOD[d] || GOOD[d].includes(month);
       const seasonMult = isGoodSeason ? 1.12 : 0.92;
       const nightly = Math.round(tierBase * 1.35 * profile.factor * seasonMult * stayBonus + idx * 4);
@@ -709,15 +700,19 @@ export default function Planner() {
     const activeEvents = getEventsInRange(state.start, state.end);
     const month = state.start ? state.start.getMonth() + 1 : 1;
 
-    // Fetch real OSRM road driving matrix across selected destinations
-    const coords = state.dests.map((d) => DEST_COORDS[d]).filter(Boolean);
+    const hasOthers = state.dests.includes('others');
+    const knownDests = state.dests.filter((d) => d !== 'others' && DEST_COORDS[d]);
+    const onlyOthersSelected = hasOthers && knownDests.length === 0;
+
+    // Fetch real OSRM road driving matrix across known selected destinations only
+    const coords = knownDests.map((d) => DEST_COORDS[d]).filter(Boolean);
     const osrmMatrix = coords.length >= 2 ? await getOsrmTravelMatrix(coords) : null;
 
     let totalRoadSeconds = 0;
     let totalRoadMeters = 0;
     const legMap = {};
 
-    for (let i = 0; i < state.dests.length - 1; i++) {
+    for (let i = 0; i < knownDests.length - 1; i++) {
       const durSec = osrmMatrix?.durations?.[i]?.[i + 1];
       const distM = osrmMatrix?.distances?.[i]?.[i + 1];
       if (typeof durSec === 'number' && !Number.isNaN(durSec)) {
@@ -725,26 +720,30 @@ export default function Planner() {
         if (typeof distM === 'number' && !Number.isNaN(distM)) {
           totalRoadMeters += distM;
         }
-        legMap[state.dests[i + 1]] = {
-          from: state.dests[i],
+        legMap[knownDests[i + 1]] = {
+          from: knownDests[i],
           driveText: formatDriveTime(durSec),
           kmText: formatRoadKm(distM)
         };
       }
     }
 
-    const hotels = computeHotelsForDests(state.dests, state.tier, month, state.stays);
+    const hotels = computeHotelsForDests(knownDests, state.tier, month, state.stays);
     const avgHotelNightly = hotels.length
       ? hotels.reduce((sum, h) => sum + h.price_per_night_usd, 0) / hotels.length
+      : onlyOthersSelected
+      ? 0
       : 100;
 
-    // Cost per person reflects destination-specific hotel rates, activities, and road distance
-    const roadTransportPp = totalRoadMeters > 0 ? Math.round((totalRoadMeters / 1000) * 0.22) : state.dests.length * 35;
-    const pp = Math.round(nights * (avgHotelNightly * 0.65) + roadTransportPp + state.acts.length * 25);
+    // Cost per person reflects selected known destinations, activities, and road distance
+    const roadTransportPp = totalRoadMeters > 0 ? Math.round((totalRoadMeters / 1000) * 0.22) : knownDests.length * 35;
+    const pp = onlyOthersSelected
+      ? Math.max(50, Math.round(state.acts.length * 25 + nights * 20))
+      : Math.round(nights * (avgHotelNightly * 0.65) + roadTransportPp + state.acts.length * 25);
     const total = pp * state.adults + pp * 0.6 * state.children;
 
     const { itinerary, overflowItems, recommendedDays } = buildSmartItinerary(
-      state.dests,
+      knownDests,
       daysCount,
       hasHikingAct,
       legMap
@@ -755,7 +754,7 @@ export default function Planner() {
     const eventAlerts = [];
     const wet = [];
 
-    state.dests.forEach((d) => {
+    knownDests.forEach((d) => {
       if (GOOD[d] && !GOOD[d].includes(month)) wet.push(d);
     });
 
@@ -798,8 +797,17 @@ export default function Planner() {
     if (state.children > 0) {
       notes.push('Travelling with children: we will prefer family rooms and shorter drives.');
     }
+    if (hasOthers && knownDests.length > 0) {
+      notes.push(
+        `For your "Other" selection, we have not suggested specific places or stays—please visit the Lanka Stay website, search, and choose what you like to do.`
+      );
+    } else if (onlyOthersSelected) {
+      notes.push(
+        'You selected only "Other", so we have not suggested specific places or stays. Please visit the Lanka Stay website, search, and find what you like to do.'
+      );
+    }
 
-    const hops = Math.max(0, state.dests.length - 1);
+    const hops = Math.max(0, knownDests.length - 1);
     const travelHours =
       hops === 0
         ? 0
@@ -808,6 +816,16 @@ export default function Planner() {
         : Math.round(hops * 2.8 * 10) / 10;
 
     score = Math.max(20, Math.min(96, Math.round(score - hops * 1.5)));
+
+    const otherGuideText = onlyOthersSelected
+      ? 'You chose "Other" without specific listed places—visit Lanka Stay, search, and pick the spots that match what you like to do.'
+      : hasOthers
+      ? 'For "Other", no specific places or stays are suggested—head to Lanka Stay, search, and find what you like to do to pair with your selected places.'
+      : '';
+
+    const summaryText = onlyOthersSelected
+      ? `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''} with custom "Other" preferences. Visit Lanka Stay to search and pick what you like to do.`
+      : `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, covering ${knownDests.join(', ')}${hasOthers ? ' plus Other' : ''}.`;
 
     setPrediction({
       fit_score: score,
@@ -819,8 +837,11 @@ export default function Planner() {
       weather: wet.length ? 'Some wet weather likely' : 'Mostly favourable',
       travel_hours: travelHours,
       total_road_km: totalRoadMeters > 0 ? Math.round(totalRoadMeters / 1000) : null,
+      hasOthers,
+      onlyOthersSelected,
+      otherGuideText,
       eventAlerts,
-      summary: `A ${daysCount}-day / ${nights}-night ${(state.type || 'Tailor-Made')} trip for ${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? ` and ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}, covering ${state.dests.join(', ')}.`,
+      summary: summaryText,
       hotels,
       itinerary,
       overflow: overflowItems.map((o) => o.name),
@@ -1038,6 +1059,15 @@ export default function Planner() {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                className={`plan-dest-card ${state.dests.includes('others') ? 'sel' : ''}`}
+                onClick={() => toggleDest('others')}
+              >
+                <i className="fa-solid fa-compass dest-icon"></i>
+                <span className="dest-name">Other</span>
+                <span className="plan-check"><i className="fa-solid fa-check"></i></span>
+              </button>
             </div>
             <p className="plan-err">{errors.dest}</p>
 
@@ -1299,6 +1329,12 @@ export default function Planner() {
               <div className="plan-card">
                 <h3 className="plan-card-title">About your trip</h3>
                 <p className="plan-desc">{prediction.summary}</p>
+                {prediction.hasOthers && (
+                  <p className="plan-desc" style={{ marginTop: '8px' }}>
+                    {prediction.otherGuideText}{' '}
+                    <Link to="/explore">Search &amp; explore on Lanka Stay</Link>
+                  </p>
+                )}
                 {prediction.overflow?.length > 0 && (
                   <p className="plan-err" style={{ marginTop: '8px' }}>
                     Unscheduled stops for this duration: <b>{prediction.overflow.join(', ')}</b>. Recommended trip length: <b>{prediction.recommendedDays} days</b>.
@@ -1315,28 +1351,32 @@ export default function Planner() {
                 </ul>
               </div>
 
-              <div className="plan-card">
-                <h3 className="plan-card-title">Recommended stays</h3>
-                {prediction.hotels.map((h, i) => (
-                  <div key={i} className="plan-hotel">
-                    <div><b>{h.name}</b><small>{h.location}</small></div>
-                    <span className="hp">${h.price_per_night_usd} / night</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="plan-card">
-                <h3 className="plan-card-title">Intelligent day-by-day itinerary</h3>
-                <ol className="plan-itin">
-                  {prediction.itinerary.map((d, i) => (
-                    <li key={i}>
-                      <b>{d.day} · {d.title}</b>
-                      <div style={{ fontSize: '0.85em', opacity: 0.85 }}>{d.pacing} — {d.note}</div>
-                      <p>{d.details}</p>
-                    </li>
+              {prediction.hotels.length > 0 && (
+                <div className="plan-card">
+                  <h3 className="plan-card-title">Recommended stays</h3>
+                  {prediction.hotels.map((h, i) => (
+                    <div key={i} className="plan-hotel">
+                      <div><b>{h.name}</b><small>{h.location}</small></div>
+                      <span className="hp">${h.price_per_night_usd} / night</span>
+                    </div>
                   ))}
-                </ol>
-              </div>
+                </div>
+              )}
+
+              {prediction.itinerary.length > 0 && (
+                <div className="plan-card">
+                  <h3 className="plan-card-title">Intelligent day-by-day itinerary</h3>
+                  <ol className="plan-itin">
+                    {prediction.itinerary.map((d, i) => (
+                      <li key={i}>
+                        <b>{d.day} · {d.title}</b>
+                        <div style={{ fontSize: '0.85em', opacity: 0.85 }}>{d.pacing} — {d.note}</div>
+                        <p>{d.details}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
 
               <button type="button" className="plan-btn plan-orange" onClick={handleSubmit}>Submit Quote Request &amp; Save</button>
               <button type="button" className="plan-btn plan-ghost" onClick={() => goTo(1)}>Edit My Plan</button>
