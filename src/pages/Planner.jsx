@@ -107,34 +107,34 @@ const ACTIVITY_SPOTS_BY_DEST = {
   "Adam's Peak (Sri Pada)": {
     'Hiking': [
       { name: 'Sri Pada Summit Trail (Nallathanniya)', lat: 6.8096, lng: 80.4994, ticketUsd: 0, ticketNote: 'Free pilgrimage climb (torch/gear extra)' },
-      { name: 'Horton Plains & World’s End Trail', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry ~US$42/foreign adult (local ~LKR 100)' }
+      { name: 'Horton Plains & World’s End Trail', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry US$42/foreign adult (local LKR 100)' }
     ],
     'Tea Trails': [
-      { name: 'Dunkeld & Castlereagh Tea Estates', lat: 6.8615, lng: 80.5628, ticketUsd: 12, ticketNote: 'Estate walk & tasting ~US$12' }
+      { name: 'Dunkeld & Castlereagh Tea Estates', lat: 6.8615, lng: 80.5628, ticketUsd: 12, ticketNote: 'Estate walk & tasting US$12' }
     ]
   },
   'Anuradhapura': {
     'Cultural Tours': [
-      { name: 'Anuradhapura Sacred City & Ruwanwelisaya', lat: 8.3516, lng: 80.3964, ticketUsd: 30, ticketNote: 'UNESCO ticket ~US$30 (local LKR 120)' },
-      { name: 'Mihintale Rock Sanctuary', lat: 8.3502, lng: 80.5067, ticketUsd: 4, ticketNote: 'Entry ~US$3.30–$4' }
+      { name: 'Anuradhapura Sacred City & Ruwanwelisaya', lat: 8.3516, lng: 80.3964, ticketUsd: 30, ticketNote: 'UNESCO ticket US$30 (local LKR 120)' },
+      { name: 'Mihintale Rock Sanctuary', lat: 8.3502, lng: 80.5067, ticketUsd: 4, ticketNote: 'Entry US$3.30–$4' }
     ],
     'Wildlife Safari': [
-      { name: 'Wilpattu National Park', lat: 8.4586, lng: 80.0258, ticketUsd: 42, ticketNote: 'Park entry ~US$42 (safari jeep extra)' }
+      { name: 'Wilpattu National Park', lat: 8.4586, lng: 80.0258, ticketUsd: 42, ticketNote: 'Park entry US$42 (safari jeep extra)' }
     ]
   },
   'Sigiriya': {
     'Cultural Tours': [
-      { name: 'Sigiriya Lion Rock Fortress', lat: 7.9570, lng: 80.7603, ticketUsd: 35, ticketNote: 'Official ticket ~US$35 (SAARC US$18 / local LKR 120)' },
-      { name: 'Dambulla Royal Cave Temple', lat: 7.8567, lng: 80.6492, ticketUsd: 7, ticketNote: 'Entry ~US$6.60–$7' }
+      { name: 'Sigiriya Lion Rock Fortress', lat: 7.9570, lng: 80.7603, ticketUsd: 35, ticketNote: 'Official ticket US$35 (SAARC US$18 / local LKR 120)' },
+      { name: 'Dambulla Royal Cave Temple', lat: 7.8567, lng: 80.6492, ticketUsd: 7, ticketNote: 'Entry US$6.60–$7' }
     ],
     'Hiking': [
-      { name: 'Pidurangala Rock Sunrise Hike', lat: 7.9689, lng: 80.7621, ticketUsd: 4, ticketNote: 'Entry ~US$3.30–$4' }
+      { name: 'Pidurangala Rock Sunrise Hike', lat: 7.9689, lng: 80.7621, ticketUsd: 4, ticketNote: 'Entry US$3.30–$4' }
     ],
     'Wildlife Safari': [
-      { name: 'Minneriya National Park Elephant Safari', lat: 8.0347, lng: 80.8447, ticketUsd: 40, ticketNote: 'Park permit ~US$40 (safari jeep extra)' }
+      { name: 'Minneriya National Park Elephant Safari', lat: 8.0347, lng: 80.8447, ticketUsd: 40, ticketNote: 'Park permit US$40 (safari jeep extra)' }
     ],
     'Culinary Experiences': [
-      { name: 'Hiriwadunna Village & Traditional Lunch', lat: 7.9922, lng: 80.7136, ticketUsd: 20, ticketNote: 'Village tour & meal ~US$20' }
+      { name: 'Hiriwadunna Village & Traditional Lunch', lat: 7.9922, lng: 80.7136, ticketUsd: 20, ticketNote: 'Village tour & meal US$20' }
     ]
   },
   'Ella': {
@@ -143,30 +143,30 @@ const ACTIVITY_SPOTS_BY_DEST = {
       { name: 'Ella Rock Trail', lat: 6.8576, lng: 81.0419, ticketUsd: 0, ticketNote: 'Free scenic hike (guide optional)' }
     ],
     'Tea Trails': [
-      { name: 'Halpewatte Tea Factory & Tasting', lat: 6.8768, lng: 81.0512, ticketUsd: 12, ticketNote: 'Factory tour & tasting ~US$12' }
+      { name: 'Halpewatte Tea Factory & Tasting', lat: 6.8768, lng: 81.0512, ticketUsd: 12, ticketNote: 'Factory tour & tasting US$12' }
     ],
     'Culinary Experiences': [
-      { name: 'Ella Spice & Traditional Curry Cooking Class', lat: 6.8661, lng: 81.0482, ticketUsd: 28, ticketNote: 'Cooking class ~US$25–$30' }
+      { name: 'Ella Spice & Traditional Curry Cooking Class', lat: 6.8661, lng: 81.0482, ticketUsd: 28, ticketNote: 'Cooking class US$25–$30' }
     ]
   },
   'Nuwara Eliya': {
     'Tea Trails': [
-      { name: 'Pedro Tea Estate & Lover’s Leap', lat: 6.9606, lng: 80.7955, ticketUsd: 12, ticketNote: 'Estate & factory tour ~US$12' }
+      { name: 'Pedro Tea Estate & Lover’s Leap', lat: 6.9606, lng: 80.7955, ticketUsd: 12, ticketNote: 'Estate & factory tour US$12' }
     ],
     'Hiking': [
-      { name: 'Horton Plains & World’s End', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry ~US$42/foreign adult (local ~LKR 100)' }
+      { name: 'Horton Plains & World’s End', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry US$42/foreign adult (local LKR 100)' }
     ],
     'Cultural Tours': [
-      { name: 'Seetha Amman Temple & Hakgala Gardens', lat: 6.9248, lng: 80.8211, ticketUsd: 12, ticketNote: 'Botanic garden ~US$10–$12' }
+      { name: 'Seetha Amman Temple & Hakgala Gardens', lat: 6.9248, lng: 80.8211, ticketUsd: 12, ticketNote: 'Botanic garden US$10–$12' }
     ]
   },
   'Colombo': {
     'Cultural Tours': [
-      { name: 'Gangaramaya Temple & Colombo Fort Heritage', lat: 6.9167, lng: 79.8562, ticketUsd: 6, ticketNote: 'Temple & museum ~US$5–$6' },
-      { name: 'Colombo Lotus Tower', lat: 6.9275, lng: 79.8583, ticketUsd: 20, ticketNote: 'Foreign adult ~US$20 (local ~LKR 500)' }
+      { name: 'Gangaramaya Temple & Colombo Fort Heritage', lat: 6.9167, lng: 79.8562, ticketUsd: 6, ticketNote: 'Temple & museum US$5–$6' },
+      { name: 'Colombo Lotus Tower', lat: 6.9275, lng: 79.8583, ticketUsd: 20, ticketNote: 'Foreign adult US$20 (local LKR 500)' }
     ],
     'Culinary Experiences': [
-      { name: 'Pettah & Colombo 07 Street Food / Cooking Session', lat: 6.9355, lng: 79.8501, ticketUsd: 30, ticketNote: 'Food/cooking experience ~US$25–$35' }
+      { name: 'Pettah & Colombo 07 Street Food / Cooking Session', lat: 6.9355, lng: 79.8501, ticketUsd: 30, ticketNote: 'Food/cooking experience US$25–$35' }
     ],
     'Beach & Surf': [
       { name: 'Mount Lavinia Beach', lat: 6.8301, lng: 79.8637, ticketUsd: 0, ticketNote: 'Public beach access (surf/water sports extra)' }
@@ -174,37 +174,37 @@ const ACTIVITY_SPOTS_BY_DEST = {
   },
   'Galle': {
     'Cultural Tours': [
-      { name: 'Galle Dutch Fort & Lighthouse Ramparts', lat: 6.0287, lng: 80.2170, ticketUsd: 0, ticketNote: 'Free fort walk; museums ~US$3–$6' }
+      { name: 'Galle Dutch Fort & Lighthouse Ramparts', lat: 6.0287, lng: 80.2170, ticketUsd: 0, ticketNote: 'Free fort walk; museums US$3–$6' }
     ],
     'Beach & Surf': [
-      { name: 'Unawatuna & Weligama Surf Bay', lat: 5.9735, lng: 80.4294, ticketUsd: 25, ticketNote: 'Beginner surf lesson ~US$25–$40' }
+      { name: 'Unawatuna & Weligama Surf Bay', lat: 5.9735, lng: 80.4294, ticketUsd: 25, ticketNote: 'Beginner surf lesson US$25–$40' }
     ],
     'Culinary Experiences': [
-      { name: 'Galle & Mirissa Coastal Spice Cooking Class', lat: 5.9485, lng: 80.4716, ticketUsd: 30, ticketNote: 'Cooking class ~US$25–$35' }
+      { name: 'Galle & Mirissa Coastal Spice Cooking Class', lat: 5.9485, lng: 80.4716, ticketUsd: 30, ticketNote: 'Cooking class US$25–$35' }
     ]
   },
   'Kandy': {
     'Cultural Tours': [
-      { name: 'Temple of the Sacred Tooth Relic & Kandyan Dance', lat: 7.2936, lng: 80.6413, ticketUsd: 15, ticketNote: 'Temple ~LKR 3,000 (~US$9) + dance ~US$6' },
-      { name: 'Royal Botanic Gardens Peradeniya', lat: 7.2714, lng: 80.5961, ticketUsd: 11, ticketNote: 'Foreign adult ~LKR 3,540 (~US$11; local LKR 200)' }
+      { name: 'Temple of the Sacred Tooth Relic & Kandyan Dance', lat: 7.2936, lng: 80.6413, ticketUsd: 15, ticketNote: 'Temple LKR 3,000 (US$9) + dance US$6' },
+      { name: 'Royal Botanic Gardens Peradeniya', lat: 7.2714, lng: 80.5961, ticketUsd: 11, ticketNote: 'Foreign adult LKR 3,540 (US$11; local LKR 200)' }
     ],
     'Hiking': [
-      { name: 'Udawattakele Forest & Ambuluwawa Tower', lat: 7.2836, lng: 80.5633, ticketUsd: 9, ticketNote: 'Ambuluwawa ~LKR 2,750 (~US$9; local LKR 150)' }
+      { name: 'Udawattakele Forest & Ambuluwawa Tower', lat: 7.2836, lng: 80.5633, ticketUsd: 9, ticketNote: 'Ambuluwawa LKR 2,750 (US$9; local LKR 150)' }
     ],
     'Tea Trails': [
-      { name: 'Hantana Tea Museum & Hill Trails', lat: 7.2529, lng: 80.6254, ticketUsd: 10, ticketNote: 'Tea museum & tasting ~US$10' }
+      { name: 'Hantana Tea Museum & Hill Trails', lat: 7.2529, lng: 80.6254, ticketUsd: 10, ticketNote: 'Tea museum & tasting US$10' }
     ]
   },
   'Yala': {
     'Wildlife Safari': [
-      { name: 'Yala National Park (Palatupana Gate)', lat: 6.3667, lng: 81.5167, ticketUsd: 43, ticketNote: 'Park entry ~US$42–$45 (safari jeep extra)' },
-      { name: 'Bundala National Park Bird & Lagoon Safari', lat: 6.2015, lng: 81.2094, ticketUsd: 25, ticketNote: 'Park permit ~US$25 (safari jeep extra)' }
+      { name: 'Yala National Park (Palatupana Gate)', lat: 6.3667, lng: 81.5167, ticketUsd: 43, ticketNote: 'Park entry US$42–$45 (safari jeep extra)' },
+      { name: 'Bundala National Park Bird & Lagoon Safari', lat: 6.2015, lng: 81.2094, ticketUsd: 25, ticketNote: 'Park permit US$25 (safari jeep extra)' }
     ],
     'Beach & Surf': [
-      { name: 'Kirinda & Arugam Bay Coastal Break', lat: 6.8404, lng: 81.8369, ticketUsd: 25, ticketNote: 'Surf session/board rental ~US$20–$30' }
+      { name: 'Kirinda & Arugam Bay Coastal Break', lat: 6.8404, lng: 81.8369, ticketUsd: 25, ticketNote: 'Surf session/board rental US$20–$30' }
     ],
     'Cultural Tours': [
-      { name: 'Sithulpawwa Ancient Rock Monastery', lat: 6.4258, lng: 81.4647, ticketUsd: 5, ticketNote: 'Site entry ~US$3–$6' }
+      { name: 'Sithulpawwa Ancient Rock Monastery', lat: 6.4258, lng: 81.4647, ticketUsd: 5, ticketNote: 'Site entry US$3–$6' }
     ]
   }
 };
@@ -1542,7 +1542,7 @@ export default function Planner() {
                         <b>{item.activity} · {item.placeName}</b>
                         <div style={{ fontSize: '0.85em', opacity: 0.9 }}>
                           Near <b>{item.fromPlace}</b> · Road time: <b>{item.roadTimeText}</b>
-                          {item.roadKmText ? ` (${item.roadKmText})` : ''} · Ticket: <b>{item.ticketUsd > 0 ? `~$${item.ticketUsd}` : 'Free'}</b>
+                          {item.roadKmText ? ` (${item.roadKmText})` : ''} · Ticket: <b>{item.ticketUsd > 0 ? `$${item.ticketUsd}` : 'Free'}</b>
                         </div>
                         <p>{item.ticketNote}</p>
                       </li>
