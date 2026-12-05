@@ -5579,6 +5579,418 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
 }
 .app.dark-mode .newsletter-form button:hover { filter: brightness(1.1); transform: translateY(-2px); }
 
+/* main card */
+.app.dark-mode .hotel-detail-page > section > div {
+  background: var(--d-surface) !important;
+  border: 1px solid var(--d-border);
+  box-shadow: var(--d-shadow) !important;
+}
+
+/* ===== DARK MODE CATCH-ALL (hotel page etc.) ===== */
+
+/* inline-styled boxes with text become dark
+   (empty swatches, photos, gradients, red booked dates are left alone) */
+.app.dark-mode .screen [style*="background"]:not(:empty):not(img):not(button):not(a):not([style*="gradient"]):not([style*="url("]):not([style*="rgb(254, 226, 226)"]):not([style*="rgb(255, 235, 238)"]):not([style*="rgb(254, 202, 202)"]):not([style*="rgb(255, 205, 210)"]):not([style*="rgb(244, 67, 54)"]):not([style*="rgb(239, 68, 68)"]) {
+  background: var(--d-surface) !important;
+  border-color: var(--d-border) !important;
+}
+
+/* text becomes readable */
+.app.dark-mode .screen section :is(h1, h2, h3, h4, p, span, label, div, b, strong, small, li):not(button *) {
+  color: var(--d-text) !important;
+}
+
+.app.dark-mode .screen section :is(p, small, label, li) {
+  color: var(--d-muted) !important;
+}
+
+/* month dropdown and inputs */
+.app.dark-mode .screen select,
+.app.dark-mode .screen input,
+.app.dark-mode .screen textarea {
+  background: var(--d-surface-2) !important;
+  color: var(--d-text) !important;
+  border-color: var(--d-border-2) !important;
+  color-scheme: dark;
+}
+
+/* light calendar buttons */
+.app.dark-mode .screen button[style*="background: rgb(255, 255, 255)"],
+.app.dark-mode .screen button[style*="background: rgb(248, 250, 252)"],
+.app.dark-mode .screen button[style*="background: rgb(241, 245, 249)"],
+.app.dark-mode .screen button[style*="background: rgb(240, 244, 248)"],
+.app.dark-mode .screen button[style*="background: rgb(226, 232, 240)"],
+.app.dark-mode .screen button[style*="background-color: rgb(255, 255, 255)"],
+.app.dark-mode .screen button[style*="background-color: rgb(248, 250, 252)"] {
+  background: var(--d-surface-2) !important;
+  color: var(--d-text) !important;
+  border-color: var(--d-border-2) !important;
+}
+
+/* Monsoon box (red or green): dark background, keeps its coloured left stripe */
+.app.dark-mode .screen [style*="border-left"]:has(select) {
+  background: var(--d-surface) !important;
+  border-top-color: var(--d-border) !important;
+  border-right-color: var(--d-border) !important;
+  border-bottom-color: var(--d-border) !important;
+}
+
+.app.dark-mode .screen [style*="border-left"]:has(select) * {
+  color: var(--d-text) !important;
+}
+
+.app.dark-mode .screen [style*="border-left"]:has(select) select {
+  background: var(--d-surface-2) !important;
+  border-color: var(--d-border-2) !important;
+}
+
+/* ===== Monsoon box in dark mode (red and green states) ===== */
+.app.dark-mode .screen [style*="border-width: 1px 1px 1px 4px"] {
+  background: var(--d-surface) !important;
+}
+
+/* red state: South-West monsoon active */
+.app.dark-mode .screen [style*="background: rgb(254, 226, 226)"] {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-top-color: rgba(220, 38, 38, 0.5) !important;
+  border-right-color: rgba(220, 38, 38, 0.5) !important;
+  border-bottom-color: rgba(220, 38, 38, 0.5) !important;
+}
+
+.app.dark-mode .screen [style*="background: rgb(254, 226, 226)"] div,
+.app.dark-mode .screen [style*="background: rgb(254, 226, 226)"] p {
+  color: #fecaca !important;
+}
+
+.app.dark-mode .screen [style*="border-width: 1px 1px 1px 4px"] select {
+  background: var(--d-surface-2) !important;
+  color: var(--d-text) !important;
+  border-color: var(--d-border-2) !important;
+  color-scheme: dark;
+}
+
+/* ===== Dark mode: hotel availability calendar ===== */
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell:not([class*="book"]):not([class*="lock"]):not([class*="select"]):not([class*="range"]) {
+  background: var(--d-surface-2) !important;
+  color: var(--d-text) !important;
+  border: 1px solid var(--d-border-2) !important;
+  box-shadow: none !important;
+}
+
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell:not([class*="book"]):not([class*="lock"]):not([disabled]):hover {
+  border-color: var(--d-gold) !important;
+  color: var(--d-gold) !important;
+}
+
+/* selected check-in / check-out */
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell[class*="select"] {
+  background: var(--d-gold-grad) !important;
+  color: #14100a !important;
+  border: 1px solid var(--d-gold) !important;
+  font-weight: 800;
+}
+
+/* dates between check-in and check-out */
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell[class*="range"]:not([class*="select"]) {
+  background: var(--d-gold-soft) !important;
+  color: var(--d-gold) !important;
+  border: 1px solid rgba(224, 184, 74, 0.4) !important;
+}
+
+/* already booked (locked) stays red */
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell[class*="book"],
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell[class*="lock"] {
+  background: rgba(220, 38, 38, 0.18) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(220, 38, 38, 0.55) !important;
+}
+
+/* past or disabled dates */
+.app.dark-mode .screen .hotel-cal-grid .hotel-cal-cell:disabled:not([class*="book"]):not([class*="lock"]) {
+  background: var(--d-surface) !important;
+  color: var(--d-dim) !important;
+  opacity: 0.6;
+}
+
+/* ===== Dark mode: Other Destinations cards ===== */
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover] {
+  background: var(--d-surface-2) !important;
+  border: 1px solid var(--d-border) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6) !important;
+}
+
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover] > div {
+  background: var(--d-surface-2) !important;
+}
+
+/* place name */
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover] > div > div:first-child {
+  color: #ffffff !important;
+}
+
+/* short description */
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover] > div > div:last-child {
+  color: var(--d-muted) !important;
+}
+
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover]:hover {
+  border-color: var(--d-gold) !important;
+}
+
+.app.dark-mode .screen .loc-section a[href*="place-detail"][data-discover]:hover > div > div:first-child {
+  color: var(--d-gold) !important;
+}
+
+/* thumbnail strip */
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(2) {
+  background: var(--d-surface-2) !important;
+  border-top: 1px solid var(--d-border);
+  border-bottom: 1px solid var(--d-border);
+}
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(2) img {
+  border: 1px solid var(--d-border-2) !important;
+  opacity: 0.8;
+  transition: opacity .2s, border-color .2s;
+}
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(2) img:hover { opacity: 1; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(2) img[style*="3px solid"] {
+  border: 3px solid var(--d-gold) !important;
+  opacity: 1;
+}
+
+/* fit score badge */
+.app.dark-mode .hotel-detail-page > section > div > div:first-child > span {
+  background: var(--d-gold-grad) !important;
+  color: #14100a !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+}
+
+/* text block */
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) { background: transparent !important; }
+.app.dark-mode .hotel-detail-page h1 { color: #fff !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > p:nth-of-type(1) { color: var(--d-muted) !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > p:nth-of-type(2) { color: var(--d-gold) !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > p:nth-of-type(2) i { color: var(--d-gold) !important; }
+
+/* special rates box */
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) {
+  background: var(--d-surface-2) !important;
+  border-left: 4px solid var(--d-gold) !important;
+  border-top: 1px solid var(--d-border);
+  border-right: 1px solid var(--d-border);
+  border-bottom: 1px solid var(--d-border);
+}
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) h3 { color: #fff !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) > div > span:first-child { color: var(--d-dim) !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) b { color: var(--d-gold) !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) b span { color: var(--d-muted) !important; }
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(1) > div > span:last-child {
+  background: rgba(47, 208, 138, 0.16) !important;
+  color: var(--d-emerald) !important;
+}
+
+/* "Browse Other Hotels" button -> outlined gold */
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(2) button {
+  background: transparent !important;
+  color: var(--d-gold) !important;
+  border: 1.5px solid var(--d-gold) !important;
+}
+.app.dark-mode .hotel-detail-page > section > div > div:nth-child(3) > div:nth-of-type(2) button:hover {
+  background: var(--d-gold-soft) !important;
+}
+
+/* booking form */
+.app.dark-mode .hotel-detail-page > section form h3 {
+  color: #fff !important;
+  border-bottom: 2px solid var(--d-border) !important;
+}
+.app.dark-mode .hotel-detail-page > section form label { color: #dfe5e8 !important; }
+.app.dark-mode .hotel-detail-page > section form input,
+.app.dark-mode .hotel-detail-page > section form select {
+  background: var(--d-surface-2) !important;
+  color: #fff !important;
+  border: 1px solid var(--d-border-2) !important;
+  color-scheme: dark;
+  outline: none;
+}
+.app.dark-mode .hotel-detail-page > section form input::placeholder { color: var(--d-dim); }
+.app.dark-mode .hotel-detail-page > section form input:focus,
+.app.dark-mode .hotel-detail-page > section form select:focus {
+  border-color: var(--d-gold) !important;
+  box-shadow: 0 0 0 3px rgba(224, 184, 74, 0.18);
+}
+.app.dark-mode .hotel-detail-page > section form select option {
+  background: #0f1316 !important;
+  color: #f3f5f6 !important;
+}
+.app.dark-mode .hotel-detail-page > section form button[type="submit"] {
+  background: var(--d-gold-grad) !important;
+  color: #14100a !important;
+  box-shadow: 0 6px 18px rgba(224, 184, 74, 0.28);
+}
+.app.dark-mode .hotel-detail-page > section form button[type="submit"]:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+
+.app.dark-mode .place-detail-box-page { background: var(--d-bg) !important; }
+.app.dark-mode .place-detail-box-page .loc-container { background: transparent !important; }
+
+/* hero: blend the bottom into the page background */
+.app.dark-mode .place-detail-box-page .loc-hero-overlay {
+  background: linear-gradient(to top, rgba(7, 9, 11, 0.95) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.35) 100%) !important;
+}
+
+/* overview text */
+.app.dark-mode .place-detail-box-page .loc-section > p { color: #d3dadd !important; }
+
+/* key highlight tiles */
+.app.dark-mode .place-detail-box-page .loc-section [style*="auto-fit"] > div {
+  background: var(--d-surface-2) !important;
+  border: 1px solid var(--d-border) !important;
+  color: #e8ecee !important;
+}
+.app.dark-mode .place-detail-box-page .loc-section [style*="auto-fit"] > div i { color: var(--d-gold) !important; }
+
+/* photo gallery */
+.app.dark-mode .place-detail-box-page .gallery-grid > div {
+  border: 1px solid var(--d-border-2) !important;
+  background: var(--d-surface-2);
+}
+.app.dark-mode .place-detail-box-page .gallery-grid > div:hover { border-color: var(--d-gold) !important; }
+.app.dark-mode .place-detail-box-page .gallery-grid img { transition: transform .3s; }
+.app.dark-mode .place-detail-box-page .gallery-grid > div:hover img { transform: scale(1.06); }
+.app.dark-mode .place-detail-box-page .loc-section > p[style*="font-size: 0.8rem"] { color: var(--d-muted) !important; }
+
+/* top things to do */
+.app.dark-mode .place-detail-box-page .loc-section ul li {
+  background: var(--d-surface-2) !important;
+  color: #e8ecee !important;
+  border: 1px solid var(--d-border);
+}
+.app.dark-mode .place-detail-box-page .loc-section ul li i { color: var(--d-gold) !important; }
+
+/* map */
+.app.dark-mode .place-detail-box-page .loc-section > div[style*="height: 220px"] {
+  border: 1px solid var(--d-border-2) !important;
+}
+.app.dark-mode .place-detail-box-page .loc-section iframe {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.95);
+}
+.app.dark-mode .place-detail-box-page .loc-section > a[target="_blank"] {
+  background: var(--d-surface-3) !important;
+  color: #fff !important;
+  border: 1px solid rgba(224, 184, 74, 0.45);
+}
+.app.dark-mode .place-detail-box-page .loc-section > a[target="_blank"]:hover {
+  background: var(--d-gold-soft) !important;
+  border-color: var(--d-gold);
+}
+
+/* quick information grid */
+.app.dark-mode .place-detail-box-page .loc-section [style*="grid-template-columns: 1fr 1fr"] > div {
+  background: var(--d-surface-2) !important;
+  border: 1px solid var(--d-border);
+}
+.app.dark-mode .place-detail-box-page .loc-section [style*="grid-template-columns: 1fr 1fr"] > div span { color: var(--d-muted) !important; }
+.app.dark-mode .place-detail-box-page .loc-section [style*="grid-template-columns: 1fr 1fr"] > div strong { color: #fff !important; }
+
+/* other destinations */
+.app.dark-mode .place-detail-box-page .loc-section > div > a {
+  background: var(--d-surface-2) !important;
+  border: 1px solid var(--d-border) !important;
+  transition: border-color .2s, transform .2s;
+}
+.app.dark-mode .place-detail-box-page .loc-section > div > a:hover {
+  border-color: var(--d-gold) !important;
+  transform: translateY(-2px);
+}
+.app.dark-mode .place-detail-box-page .loc-section > div > a > div > div:first-child { color: #fff !important; }
+.app.dark-mode .place-detail-box-page .loc-section > div > a > div > div:last-child { color: var(--d-muted) !important; }
+
+
+.app.dark-mode .profile-page { background: var(--d-bg) !important; }
+
+/* logged-in header */
+.app.dark-mode .profile-page > section.me {
+  background: var(--d-surface) !important;
+  border-bottom: 1px solid var(--d-border) !important;
+}
+.app.dark-mode .profile-page > section.me h2 { color: #fff !important; }
+.app.dark-mode .profile-page > section.me p { color: var(--d-muted) !important; }
+.app.dark-mode .profile-page > section.me .avatar { border: 2px solid var(--d-gold) !important; }
+.app.dark-mode .profile-page > section.me span {
+  background: var(--d-gold-soft) !important;
+  color: var(--d-gold) !important;
+  border: 1px solid rgba(224, 184, 74, 0.35);
+}
+
+/* guest banner */
+.app.dark-mode .profile-page > section:not(.me) {
+  background: linear-gradient(160deg, #141a1e 0%, #0b0f12 100%) !important;
+  border-bottom: 1px solid rgba(224, 184, 74, 0.28);
+}
+.app.dark-mode .profile-page > section:not(.me) h2 { color: #fff !important; }
+.app.dark-mode .profile-page > section:not(.me) p { color: var(--d-muted) !important; }
+.app.dark-mode .profile-page > section:not(.me) button {
+  background: var(--d-gold-grad) !important;
+  color: #14100a !important;
+  box-shadow: 0 6px 18px rgba(224, 184, 74, 0.3);
+}
+
+/* activity + popular destinations cards */
+.app.dark-mode .profile-page > div > section {
+  background: var(--d-surface) !important;
+  border: 1px solid var(--d-border) !important;
+}
+.app.dark-mode .profile-page > div > section h3 { color: #fff !important; }
+.app.dark-mode .profile-page > div > section > div > div {
+  background: var(--d-surface-2) !important;
+  border: 1px solid var(--d-border) !important;
+}
+.app.dark-mode .profile-page > div > section span { color: #d3dadd !important; }
+.app.dark-mode .profile-page > div > section span:last-child { color: var(--d-muted) !important; }
+.app.dark-mode .profile-page > div > section strong { color: #fff !important; }
+.app.dark-mode .profile-page > div > section > div > div > div > div:first-child { color: #fff !important; }
+.app.dark-mode .profile-page > div > section > div > div > div > div:last-child { color: var(--d-gold) !important; }
+
+/* sign in / register modal */
+.app.dark-mode .profile-page > div[style*="position: fixed"] { background: rgba(0, 0, 0, 0.88) !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] > div {
+  background: var(--d-surface) !important;
+  border: 1px solid var(--d-border-2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85) !important;
+}
+.app.dark-mode .profile-page > div[style*="position: fixed"] > div > span { color: #fff !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] > div > span:hover { color: var(--d-gold) !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] h3 { color: #fff !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] p { color: var(--d-muted) !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] label { color: #dfe5e8 !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] input[type="text"],
+.app.dark-mode .profile-page > div[style*="position: fixed"] input[type="email"],
+.app.dark-mode .profile-page > div[style*="position: fixed"] input[type="password"] {
+  background: var(--d-surface-2) !important;
+  color: #fff !important;
+  border: 1px solid var(--d-border-2) !important;
+  outline: none;
+}
+.app.dark-mode .profile-page > div[style*="position: fixed"] input::placeholder { color: var(--d-dim); }
+.app.dark-mode .profile-page > div[style*="position: fixed"] input:focus {
+  border-color: var(--d-gold) !important;
+  box-shadow: 0 0 0 3px rgba(224, 184, 74, 0.18);
+}
+.app.dark-mode .profile-page > div[style*="position: fixed"] input[type="file"] { color: var(--d-muted) !important; color-scheme: dark; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] img { border: 1px solid var(--d-gold) !important; }
+.app.dark-mode .profile-page > div[style*="position: fixed"] form button[type="submit"] {
+  background: var(--d-gold-grad) !important;
+  color: #14100a !important;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(224, 184, 74, 0.28);
+}
+.app.dark-mode .profile-page > div[style*="position: fixed"] form button[type="submit"]:hover { filter: brightness(1.1); }
+.app.dark-mode .profile-page > div[style*="position: fixed"] > div > button { color: var(--d-gold) !important; }
+
 /* tour chips */
 .app.dark-mode .tour-chip {
   background: var(--d-surface-2) !important;
