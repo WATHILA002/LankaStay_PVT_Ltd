@@ -103,6 +103,144 @@ const DEST_HOTEL_PROFILES = {
   },
 };
 
+const ACTIVITY_SPOTS_BY_DEST = {
+  "Adam's Peak (Sri Pada)": {
+    'Hiking': [
+      { name: 'Sri Pada Summit Trail (Nallathanniya)', lat: 6.8096, lng: 80.4994, ticketUsd: 0, ticketNote: 'Free pilgrimage climb (torch/gear extra)' },
+      { name: 'Horton Plains & World’s End Trail', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry ~US$42/foreign adult (local ~LKR 100)' }
+    ],
+    'Tea Trails': [
+      { name: 'Dunkeld & Castlereagh Tea Estates', lat: 6.8615, lng: 80.5628, ticketUsd: 12, ticketNote: 'Estate walk & tasting ~US$12' }
+    ]
+  },
+  'Anuradhapura': {
+    'Cultural Tours': [
+      { name: 'Anuradhapura Sacred City & Ruwanwelisaya', lat: 8.3516, lng: 80.3964, ticketUsd: 30, ticketNote: 'UNESCO ticket ~US$30 (local LKR 120)' },
+      { name: 'Mihintale Rock Sanctuary', lat: 8.3502, lng: 80.5067, ticketUsd: 4, ticketNote: 'Entry ~US$3.30–$4' }
+    ],
+    'Wildlife Safari': [
+      { name: 'Wilpattu National Park', lat: 8.4586, lng: 80.0258, ticketUsd: 42, ticketNote: 'Park entry ~US$42 (safari jeep extra)' }
+    ]
+  },
+  'Sigiriya': {
+    'Cultural Tours': [
+      { name: 'Sigiriya Lion Rock Fortress', lat: 7.9570, lng: 80.7603, ticketUsd: 35, ticketNote: 'Official ticket ~US$35 (SAARC US$18 / local LKR 120)' },
+      { name: 'Dambulla Royal Cave Temple', lat: 7.8567, lng: 80.6492, ticketUsd: 7, ticketNote: 'Entry ~US$6.60–$7' }
+    ],
+    'Hiking': [
+      { name: 'Pidurangala Rock Sunrise Hike', lat: 7.9689, lng: 80.7621, ticketUsd: 4, ticketNote: 'Entry ~US$3.30–$4' }
+    ],
+    'Wildlife Safari': [
+      { name: 'Minneriya National Park Elephant Safari', lat: 8.0347, lng: 80.8447, ticketUsd: 40, ticketNote: 'Park permit ~US$40 (safari jeep extra)' }
+    ],
+    'Culinary Experiences': [
+      { name: 'Hiriwadunna Village & Traditional Lunch', lat: 7.9922, lng: 80.7136, ticketUsd: 20, ticketNote: 'Village tour & meal ~US$20' }
+    ]
+  },
+  'Ella': {
+    'Hiking': [
+      { name: 'Little Adam’s Peak & Nine Arch Bridge', lat: 6.8685, lng: 81.0593, ticketUsd: 0, ticketNote: 'Free trail & bridge walk' },
+      { name: 'Ella Rock Trail', lat: 6.8576, lng: 81.0419, ticketUsd: 0, ticketNote: 'Free scenic hike (guide optional)' }
+    ],
+    'Tea Trails': [
+      { name: 'Halpewatte Tea Factory & Tasting', lat: 6.8768, lng: 81.0512, ticketUsd: 12, ticketNote: 'Factory tour & tasting ~US$12' }
+    ],
+    'Culinary Experiences': [
+      { name: 'Ella Spice & Traditional Curry Cooking Class', lat: 6.8661, lng: 81.0482, ticketUsd: 28, ticketNote: 'Cooking class ~US$25–$30' }
+    ]
+  },
+  'Nuwara Eliya': {
+    'Tea Trails': [
+      { name: 'Pedro Tea Estate & Lover’s Leap', lat: 6.9606, lng: 80.7955, ticketUsd: 12, ticketNote: 'Estate & factory tour ~US$12' }
+    ],
+    'Hiking': [
+      { name: 'Horton Plains & World’s End', lat: 6.8096, lng: 80.8023, ticketUsd: 42, ticketNote: 'Park entry ~US$42/foreign adult (local ~LKR 100)' }
+    ],
+    'Cultural Tours': [
+      { name: 'Seetha Amman Temple & Hakgala Gardens', lat: 6.9248, lng: 80.8211, ticketUsd: 12, ticketNote: 'Botanic garden ~US$10–$12' }
+    ]
+  },
+  'Colombo': {
+    'Cultural Tours': [
+      { name: 'Gangaramaya Temple & Colombo Fort Heritage', lat: 6.9167, lng: 79.8562, ticketUsd: 6, ticketNote: 'Temple & museum ~US$5–$6' },
+      { name: 'Colombo Lotus Tower', lat: 6.9275, lng: 79.8583, ticketUsd: 20, ticketNote: 'Foreign adult ~US$20 (local ~LKR 500)' }
+    ],
+    'Culinary Experiences': [
+      { name: 'Pettah & Colombo 07 Street Food / Cooking Session', lat: 6.9355, lng: 79.8501, ticketUsd: 30, ticketNote: 'Food/cooking experience ~US$25–$35' }
+    ],
+    'Beach & Surf': [
+      { name: 'Mount Lavinia Beach', lat: 6.8301, lng: 79.8637, ticketUsd: 0, ticketNote: 'Public beach access (surf/water sports extra)' }
+    ]
+  },
+  'Galle': {
+    'Cultural Tours': [
+      { name: 'Galle Dutch Fort & Lighthouse Ramparts', lat: 6.0287, lng: 80.2170, ticketUsd: 0, ticketNote: 'Free fort walk; museums ~US$3–$6' }
+    ],
+    'Beach & Surf': [
+      { name: 'Unawatuna & Weligama Surf Bay', lat: 5.9735, lng: 80.4294, ticketUsd: 25, ticketNote: 'Beginner surf lesson ~US$25–$40' }
+    ],
+    'Culinary Experiences': [
+      { name: 'Galle & Mirissa Coastal Spice Cooking Class', lat: 5.9485, lng: 80.4716, ticketUsd: 30, ticketNote: 'Cooking class ~US$25–$35' }
+    ]
+  },
+  'Kandy': {
+    'Cultural Tours': [
+      { name: 'Temple of the Sacred Tooth Relic & Kandyan Dance', lat: 7.2936, lng: 80.6413, ticketUsd: 15, ticketNote: 'Temple ~LKR 3,000 (~US$9) + dance ~US$6' },
+      { name: 'Royal Botanic Gardens Peradeniya', lat: 7.2714, lng: 80.5961, ticketUsd: 11, ticketNote: 'Foreign adult ~LKR 3,540 (~US$11; local LKR 200)' }
+    ],
+    'Hiking': [
+      { name: 'Udawattakele Forest & Ambuluwawa Tower', lat: 7.2836, lng: 80.5633, ticketUsd: 9, ticketNote: 'Ambuluwawa ~LKR 2,750 (~US$9; local LKR 150)' }
+    ],
+    'Tea Trails': [
+      { name: 'Hantana Tea Museum & Hill Trails', lat: 7.2529, lng: 80.6254, ticketUsd: 10, ticketNote: 'Tea museum & tasting ~US$10' }
+    ]
+  },
+  'Yala': {
+    'Wildlife Safari': [
+      { name: 'Yala National Park (Palatupana Gate)', lat: 6.3667, lng: 81.5167, ticketUsd: 43, ticketNote: 'Park entry ~US$42–$45 (safari jeep extra)' },
+      { name: 'Bundala National Park Bird & Lagoon Safari', lat: 6.2015, lng: 81.2094, ticketUsd: 25, ticketNote: 'Park permit ~US$25 (safari jeep extra)' }
+    ],
+    'Beach & Surf': [
+      { name: 'Kirinda & Arugam Bay Coastal Break', lat: 6.8404, lng: 81.8369, ticketUsd: 25, ticketNote: 'Surf session/board rental ~US$20–$30' }
+    ],
+    'Cultural Tours': [
+      { name: 'Sithulpawwa Ancient Rock Monastery', lat: 6.4258, lng: 81.4647, ticketUsd: 5, ticketNote: 'Site entry ~US$3–$6' }
+    ]
+  }
+};
+
+function buildCategorySpecialNote(style, who, typeLabel) {
+  const combined = `${style || ''} ${who || ''} ${typeLabel || ''}`.toLowerCase();
+  const isHoneymoon = combined.includes('honeymoon');
+  const isGroup = combined.includes('group') || combined.includes('family') || combined.includes('mice');
+
+  if (isHoneymoon && isGroup) {
+    return {
+      title: 'Special Note for Honeymoon & Group Travel',
+      howToEnjoy:
+        'Keep private romantic moments (sunset viewpoints, secluded beach walks, or couple spa sessions) booked in advance while scheduling relaxed shared lunches, group transfers, and flexible free pockets so couples and group members never feel rushed.',
+      tip: 'Pick unhurried morning start times and reserve quiet dining tables ahead of peak hours.'
+    };
+  }
+  if (isHoneymoon) {
+    return {
+      title: 'Special Note for Honeymooners',
+      howToEnjoy:
+        'Focus on unhurried pacing, golden-hour viewpoints, private transfers, boutique or garden/ocean stays, and slower evenings rather than packing too many stops into one day.',
+      tip: 'Prioritize sunrise/sunset spots and book private experiences where possible for extra privacy.'
+    };
+  }
+  if (isGroup) {
+    return {
+      title: 'Special Note for Group Travellers',
+      howToEnjoy:
+        'Coordinate group-friendly vehicles, central meeting points, and flexible activity choices so everyone can enjoy together without waiting around—splitting optional hikes or longer walks while keeping shared meals and scenic stops together.',
+      tip: 'Add extra buffer time for group headcounts, ticket queues, and photo stops.'
+    };
+  }
+  return null;
+}
+
 // Multi-day activity breakdown so multi-day stops never repeat or leave empty trailing days
 const DAY_PLANS_BY_DEST = {
   "Adam's Peak (Sri Pada)": [
@@ -508,7 +646,7 @@ export default function Planner() {
         dayNumber: idx + 1,
         dateLabel: dateObj ? fmt(dateObj) : `Day ${idx + 1}`,
         dayEvent,
-        entries: [], // { item, subDayIndex, totalSubDays }
+        entries: [],
         usedHours: 0,
         hasHeavy: false,
         pacingLabel: 'Balanced day'
@@ -518,7 +656,6 @@ export default function Planner() {
     const overflowItems = [];
 
     if (safeDays >= destCount) {
-      // Spread days proportionally across destinations (higher effort/duration stops receive extra days first)
       const weights = enriched.map((e) => (e.effort === 'high' ? 2.2 : e.effort === 'medium' ? 1.4 : 1.0));
       const totalWeight = weights.reduce((a, b) => a + b, 0);
       const alloc = weights.map((w) => Math.max(1, Math.floor((w / totalWeight) * safeDays)));
@@ -580,7 +717,6 @@ export default function Planner() {
         }
       });
     } else {
-      // Fewer days than destinations: combine compatible stops by route order without overloading heavy trek days
       let dayIdx = 0;
       enriched.forEach((item) => {
         if (dayIdx >= safeDays) {
@@ -662,7 +798,6 @@ export default function Planner() {
         return `${item.name}${dayFocus}: ${activityText}${roadLeg}`;
       });
 
-      // Travel-smart insight for each day
       const firstEntry = b.entries[0];
       const smartInsight = b.dayEvent
         ? `Depart 45–60 min early due to ${b.dayEvent.name} traffic.`
@@ -799,12 +934,49 @@ export default function Planner() {
     }
     if (hasOthers && knownDests.length > 0) {
       notes.push(
-        `For your "Other" selection, we have not suggested specific places or stays—please visit the Lanka Stay website, search, and choose what you like to do.`
+        'For your "Other" selection, we have not suggested specific places or stays—please visit the Lanka Stay website, search, and choose what you like to do.'
       );
     } else if (onlyOthersSelected) {
       notes.push(
         'You selected only "Other", so we have not suggested specific places or stays. Please visit the Lanka Stay website, search, and find what you like to do.'
       );
+    }
+
+    const categorySpecialNote = buildCategorySpecialNote(state.style, state.who, state.type);
+
+    const activitySuggestions = [];
+    if (state.acts.length > 0 && knownDests.length > 0) {
+      for (const destName of knownDests) {
+        const originCoord = DEST_COORDS[destName];
+        const destActs = ACTIVITY_SPOTS_BY_DEST[destName] || {};
+        for (const actName of state.acts) {
+          const spots = destActs[actName] || [];
+          for (const spot of spots) {
+            let roadTimeText = 'Nearby';
+            let roadKmText = '';
+            if (originCoord && typeof spot.lat === 'number' && typeof spot.lng === 'number') {
+              const mat = await getOsrmTravelMatrix([originCoord, { lat: spot.lat, lng: spot.lng }]);
+              const dSec = mat?.durations?.[0]?.[1];
+              const dM = mat?.distances?.[0]?.[1];
+              if (typeof dSec === 'number' && !Number.isNaN(dSec)) {
+                roadTimeText = formatDriveTime(dSec);
+              }
+              if (typeof dM === 'number' && !Number.isNaN(dM)) {
+                roadKmText = formatRoadKm(dM);
+              }
+            }
+            activitySuggestions.push({
+              activity: actName,
+              fromPlace: destName,
+              placeName: spot.name,
+              roadTimeText,
+              roadKmText,
+              ticketUsd: spot.ticketUsd,
+              ticketNote: spot.ticketNote
+            });
+          }
+        }
+      }
     }
 
     const hops = Math.max(0, knownDests.length - 1);
@@ -840,6 +1012,8 @@ export default function Planner() {
       hasOthers,
       onlyOthersSelected,
       otherGuideText,
+      categorySpecialNote,
+      activitySuggestions,
       eventAlerts,
       summary: summaryText,
       hotels,
@@ -1350,6 +1524,32 @@ export default function Planner() {
                   ))}
                 </ul>
               </div>
+
+              {prediction.categorySpecialNote && (
+                <div className="plan-card" style={{ borderLeft: '4px solid #0d9488' }}>
+                  <h3 className="plan-card-title">{prediction.categorySpecialNote.title}</h3>
+                  <p className="plan-desc"><b>How to enjoy:</b> {prediction.categorySpecialNote.howToEnjoy}</p>
+                  <p className="plan-desc" style={{ marginTop: '6px' }}><b>Special note:</b> {prediction.categorySpecialNote.tip}</p>
+                </div>
+              )}
+
+              {prediction.activitySuggestions?.length > 0 && (
+                <div className="plan-card">
+                  <h3 className="plan-card-title">Selected Activities — Nearest Places, Tickets &amp; Real Road Times</h3>
+                  <ul className="plan-itin">
+                    {prediction.activitySuggestions.map((item, i) => (
+                      <li key={i}>
+                        <b>{item.activity} · {item.placeName}</b>
+                        <div style={{ fontSize: '0.85em', opacity: 0.9 }}>
+                          Near <b>{item.fromPlace}</b> · Road time: <b>{item.roadTimeText}</b>
+                          {item.roadKmText ? ` (${item.roadKmText})` : ''} · Ticket: <b>{item.ticketUsd > 0 ? `~$${item.ticketUsd}` : 'Free'}</b>
+                        </div>
+                        <p>{item.ticketNote}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {prediction.hotels.length > 0 && (
                 <div className="plan-card">
