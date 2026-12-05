@@ -130,7 +130,7 @@ export default function Saved() {
               key={d.id}
               className="dest-card"
               onClick={() => window.location.href = d.link}
-              style={{ borderRadius: '0px' }}
+              style={{ borderRadius: '12px' }}
             >
               <img src={d.img} alt={d.name} style={{ borderRadius: '0px' }} />
               <button
