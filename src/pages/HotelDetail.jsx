@@ -63,6 +63,96 @@ const hotelsData = [
     ],
     plainEnglish: "Cool tea plantation views, 30 min road access.",
     description: "Nestled in the misty hills of Hatton, Argyle Luxury offers panoramic tea garden views, crisp mountain air, and cozy fireplaces."
+  },
+  {
+    id: 105,
+    name: "Aliya Resort and Spa Sigiriya",
+    region: "Cultural Triangle",
+    price: 29500,
+    score: 91,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800")
+    ],
+    plainEnglish: "Direct Lion Rock views, easy 15 min drive to Sigiriya.",
+    description: "Overlooking the iconic Sigiriya Rock Fortress, Aliya Resort and Spa blends eco-luxury wooden chalets, an infinity pool facing the jungle canopy, and authentic Ayurvedic wellness treatments."
+  },
+  {
+    id: 106,
+    name: "Jetwing Lighthouse Galle",
+    region: "South Coast",
+    price: 34000,
+    score: 92,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800")
+    ],
+    plainEnglish: "Oceanfront heritage luxury, 10 min from Galle Dutch Fort.",
+    description: "Designed by Geoffrey Bawa along a rocky coastal headland in Galle, Jetwing Lighthouse offers sweeping Indian Ocean views, two outdoor pools, and refined coastal Sri Lankan dining."
+  },
+  {
+    id: 107,
+    name: "98 Acres Resort & Spa Ella",
+    region: "Hill Country",
+    price: 36500,
+    score: 94,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800")
+    ],
+    plainEnglish: "Scenic Ella Gap views, walking distance to Little Adam's Peak.",
+    description: "Set on a scenic tea estate in Ella, 98 Acres Resort & Spa features thatched-roof luxury chalets crafted from natural materials with panoramic views of Ella Rock and misty mountain valleys."
+  },
+  {
+    id: 108,
+    name: "Cinnamon Wild Yala",
+    region: "Deep South",
+    price: 31000,
+    score: 90,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800")
+    ],
+    plainEnglish: "Bordering Yala National Park, 5 min to safari jeep gates.",
+    description: "Located right beside Yala National Park and the southern coastline, Cinnamon Wild Yala offers rustic jungle and beach chalets, rooftop sundowners, and early-morning leopard safari access."
+  },
+  {
+    id: 109,
+    name: "Theva Residency Kandy",
+    region: "Central Highlands",
+    price: 22500,
+    score: 89,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800")
+    ],
+    plainEnglish: "Hillside views over Kandy, 15 min drive to Temple of the Tooth.",
+    description: "Perched on the slopes of the Hantana Mountain Range, Theva Residency is a contemporary boutique retreat offering serene mountain views, infinity pool lounging, and fusion cuisine."
+  },
+  {
+    id: 110,
+    name: "Heritance Negombo",
+    region: "West Coast",
+    price: 26000,
+    score: 88,
+    images: [
+      assetUrl("https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"),
+      assetUrl("https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800")
+    ],
+    plainEnglish: "Beachfront comfort, 20 min direct transfer from Bandaranaike Airport.",
+    description: "Stretching along the golden sands of Negombo Beach, Heritance Negombo combines contemporary beachfront rooms, sunset ocean dining, and quick access to Colombo and the international airport."
   }
 ];
 

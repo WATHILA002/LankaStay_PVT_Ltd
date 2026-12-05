@@ -6228,6 +6228,13 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
   border-color: var(--d-border);
 }
 
+body.dark .forecast-pills .pill,
+.dark .forecast-pills .pill,
+[data-theme="dark"] .forecast-pills .pill {
+  border: none;
+  outline: none;
+}
+
 @media (min-width: 1024px) {
   .hd-section {
     width: 100%;
