@@ -535,6 +535,33 @@ export default function PlaceDetail() {
           </div>
         </section>
 
+        {/* 6. Quick Information Card */}
+        <section className="loc-section" style={{ background: '#fff', padding: '20px', marginBottom: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.04)' }}>
+          <h2 className="loc-section-title" style={{ fontSize: '1.2rem', marginBottom: '12px' }}>Quick Information</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.85rem' }}>
+            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Recommended Duration</span>
+              <strong style={{ color: '#0f172a' }}>{place.bestTime}</strong>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Approx. Entry Fee</span>
+              <strong style={{ color: '#0f172a' }}>{place.entryFeeText}</strong>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Rating &amp; Reviews</span>
+              <strong style={{ color: '#0f172a' }}>{place.rating}</strong>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Distance from Hub</span>
+              <strong style={{ color: '#0f172a' }}>{place.distance}</strong>
+            </div>
+            <div style={{ gridColumn: '1 / -1', background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>OSRM Road Travel Time</span>
+              <strong style={{ color: '#0f172a' }}>{osrmTravelTime}</strong>
+            </div>
+          </div>
+        </section>
+
         {/* 3. Photo Gallery Card (10 Photos with Clickable Lightbox) */}
         <section className="loc-section" style={{ background: '#fff', padding: '20px', marginBottom: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.04)' }}>
           <h2 className="loc-section-title" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Photo Gallery</h2>
@@ -644,33 +671,6 @@ export default function PlaceDetail() {
           >
             <i className="fa-solid fa-map-location-dot" style={{ color: '#D4AF37' }}></i> Open in Google Maps
           </a>
-        </section>
-
-        {/* 6. Quick Information Card */}
-        <section className="loc-section" style={{ background: '#fff', padding: '20px', marginBottom: '20px', boxShadow: '0 4px 12px rgba(0,0,0,0.04)' }}>
-          <h2 className="loc-section-title" style={{ fontSize: '1.2rem', marginBottom: '12px' }}>Quick Information</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.85rem' }}>
-            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
-              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Recommended Duration</span>
-              <strong style={{ color: '#0f172a' }}>{place.bestTime}</strong>
-            </div>
-            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
-              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Approx. Entry Fee</span>
-              <strong style={{ color: '#0f172a' }}>{place.entryFeeText}</strong>
-            </div>
-            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
-              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Rating &amp; Reviews</span>
-              <strong style={{ color: '#0f172a' }}>{place.rating}</strong>
-            </div>
-            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
-              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Distance from Hub</span>
-              <strong style={{ color: '#0f172a' }}>{place.distance}</strong>
-            </div>
-            <div style={{ gridColumn: '1 / -1', background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
-              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>OSRM Road Travel Time</span>
-              <strong style={{ color: '#0f172a' }}>{osrmTravelTime}</strong>
-            </div>
-          </div>
         </section>
 
         {/* 7. Other Destinations Card (Shows ALL other destinations) */}
