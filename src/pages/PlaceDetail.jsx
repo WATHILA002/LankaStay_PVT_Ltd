@@ -4,6 +4,8 @@ import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
 import { recordActivity } from '../utils/activityLogger';
 
+const DEFAULT_ORIGIN = { lat: 6.9271, lon: 79.8612, label: 'Colombo' };
+
 const placesData = {
   sigiriya: {
     title: "Sigiriya",
@@ -13,6 +15,7 @@ const placesData = {
     bestTime: "1 Day",
     entryFeeText: "LKR 3,000",
     distance: "8 km",
+    coords: { lat: 7.957, lon: 80.7603 },
     about: "Sigiriya Rock Fortress, also known as Lion Rock, is one of Sri Lanka's most iconic historical and cultural landmarks. Located in the Matale District, Sigiriya is an ancient rock fortress surrounded by beautiful gardens, water features and breathtaking natural scenery. Built during the reign of King Kashyapa in the 5th century, Sigiriya is famous for its remarkable architecture, ancient frescoes, landscaped gardens and impressive lion-shaped entrance. It is also recognized as a UNESCO World Heritage Site.",
     highlights: ["Lion Rock Summit & Gateway", "Ancient Water Gardens", "World-Famous Frescoes", "Mirror Wall"],
     thingsToDo: ["Climb the Rock Fortress", "Explore the Museum", "Village Tour & Bullock Cart Ride", "Pidurangala Rock Sunrise Hike"],
@@ -40,6 +43,7 @@ const placesData = {
     bestTime: "1-2 Days",
     entryFeeText: "Free Entry",
     distance: "2 km",
+    coords: { lat: 6.0329, lon: 80.2168 },
     about: "Galle is one of Sri Lanka's most beautiful coastal destinations, famous for its rich colonial history, charming architecture, golden beaches and breathtaking ocean view. Located on the southern coast of Sri Lanka, Galle is home to the world-famous Galle Fort, a UNESCO World Heritage site. The city beautifully combines Portuguese, Dutch and British architectural influences with modern cafes, boutique shops and traditional Sri Lankan culture. Visitors can explore historic streets, enjoy peaceful beach experiences, watch spectacular sunsets and discover the beauty of Sri Lanka's southern coastline.",
     highlights: ["17th Century Dutch Fort Walls", "Galle Lighthouse", "Maritime Archeology Museum", "Boutique Cafes & Shops"],
     thingsToDo: ["Walk along the Ramparts", "Visit Galle Lighthouse", "Explore Dutch Reformed Church", "Sunset Watching at Flag Rock"],
@@ -67,6 +71,7 @@ const placesData = {
     bestTime: "2-3 Days",
     entryFeeText: "Free Entry",
     distance: "3 km",
+    coords: { lat: 6.8667, lon: 81.0466 },
     about: "Ella is one of Sri Lanka's most beautiful hill-country destinations, famous for its misty mountains, lush green tea plantations, breathtaking waterfalls and scenic railway landscape. Located in the Badulla District of Uva province, Ella is a paradise for nature lovers, adventure seekers and travellers looking for a peaceful escape. The destination is especially popular for the iconic Nine Arch Bridge, Little Adam's Peak and spectacular views across Ella Gap. Whether you enjoy hiking through mountain trails, exploring hidden waterfalls, experiencing scenic train journeys or relaxing in the cool mountain atmosphere, Ella offers an unforgettable travel experience.",
     highlights: ["Nine Arch Bridge", "Little Adam's Peak", "Ravana Falls & Caves", "Lush Tea Plantations"],
     thingsToDo: ["Hike Little Adam's Peak", "Photograph Nine Arch Bridge", "Bathe in Ravana Waterfalls", "Scenic Train Ride to Ella"],
@@ -94,6 +99,7 @@ const placesData = {
     bestTime: "1-2 Days",
     entryFeeText: "LKR 2,000",
     distance: "1 km",
+    coords: { lat: 7.2906, lon: 80.6337 },
     about: "Kandy is one of Sri Lanka's most beautiful and culturally significant destinations, famous for its ancient Buddhist heritage, royal history, scenic mountain landscapes and traditional Kandyan culture. Located in the Central province, Kandy was the last capital of the ancient Sinhala kings before British rule in 1815. The city is home to the sacred Temple of the Tooth Relic, a UNESCO World Heritage site, and the beautiful Kandy Lake. Surrounded by green hills and a peaceful natural environment, Kandy offers a wonderful combination of historical gardens and unforgettable cultural experiences.",
     highlights: ["Temple of the Sacred Tooth Relic", "Kandy Lake Scenic Walk", "Royal Botanical Gardens Peradeniya", "Traditional Cultural Dance Show"],
     thingsToDo: ["Visit Temple of the Tooth", "Stroll around Kandy Lake", "Explore Peradeniya Botanical Gardens", "Shop at Kandy City Center"],
@@ -121,6 +127,7 @@ const placesData = {
     bestTime: "2 Days",
     entryFeeText: "LKR 1,500",
     distance: "2 km",
+    coords: { lat: 6.9497, lon: 80.7891 },
     about: "Nuwara Eliya, famously known as Little England, is one of Sri Lanka's most beautiful hill-country destinations. It is famous for its cool climate, green tea plantations, misty mountains, colourful flower gardens and charming colonial architecture. Located in the Central province, Nuwara Eliya offers a peaceful escape from busy city life. Visitors can enjoy scenic landscapes, explore beautiful waterfalls, experience traditional tea production and discover the unique charm of Sri Lanka's highlands. With its refreshing mountain atmosphere and breathtaking natural beauty, Nuwara Eliya is a perfect destination for nature lovers, couples, families and adventure seekers.",
     highlights: ["Horton Plains & World's End", "Gregory Lake Activities", "Pedro Tea Factory", "Victoria Park"],
     thingsToDo: ["Hike Horton Plains", "Boating at Gregory Lake", "Tea Factory Tour & Tasting", "Stroll through Victoria Park"],
@@ -148,6 +155,7 @@ const placesData = {
     bestTime: "2 Days",
     entryFeeText: "Free Entry",
     distance: "1 km",
+    coords: { lat: 5.948, lon: 80.4716 },
     about: "Mirissa is one of Sri Lanka's most beautiful tropical beach destinations, famous for its golden sandy beaches, turquoise ocean waters, coconut palm landscapes and exciting whale-watching experiences. Located along the southern coast of Sri Lanka, Mirissa is a perfect destination for beach lovers, couples, adventure seekers and nature enthusiasts. Visitors can enjoy relaxing beach days, explore hidden coastal spots and experience the incredible marine life of the Indian Ocean. With its beautiful sunsets, fresh seafood restaurants and relaxing tropical atmosphere, Mirissa offers an unforgettable coastal holiday experience.",
     highlights: ["Coconut Tree Hill", "Secret Beach", "Whale Watching Hub", "Mirissa Crescent Beach"],
     thingsToDo: ["Go Whale Watching Boat Tour", "Photograph Coconut Tree Hill", "Surfing at Mirissa Beach", "Relax at Beachside Cafes"],
@@ -175,6 +183,7 @@ const placesData = {
     bestTime: "1 Day",
     entryFeeText: "LKR 6,000",
     distance: "15 km",
+    coords: { lat: 6.3698, lon: 81.5206 },
     about: "Yala National Park is one of Sri Lanka's most famous wildlife destinations, offering an unforgettable safari experience through natural forests, grasslands, lagoons and coastal landscapes. Located in the southeastern part of Sri Lanka, it is renowned for having a high density of leopards and rich biodiversity. It is also home to elephants, sloth bears, crocodiles, spotted deer, wild buffalo and hundreds of bird species. Visitors can explore the wilderness through exciting jeep safaris, observe wild animals in their natural habitats and enjoy the breathtaking beauty of Sri Lanka's untouched landscapes. Yala is an ideal destination for wildlife lovers, photographers, nature enthusiasts and adventure seekers.",
     highlights: ["High Leopard Density", "Wild Asian Elephants", "Block 1 Safari Zone", "Diverse Bird Species"],
     thingsToDo: ["Jeep Safari Game Drive", "Wildlife Photography", "Bird Watching", "Camping near Park Border"],
@@ -202,6 +211,7 @@ const placesData = {
     bestTime: "1-2 Days",
     entryFeeText: "Free Entry",
     distance: "0 km",
+    coords: { lat: 6.9271, lon: 79.8612 },
     about: "Colombo is Sri Lanka's vibrant commercial capital, famous for its modern skyline, historic colonial architecture, colorful markets, beautiful religious landmarks and exciting city lifestyle. Located on the western coast of Sri Lanka, Colombo offers a unique combination of traditional Sri Lankan culture and modern urban experiences. Visitors can explore ancient temples, discover busy shopping streets, enjoy delicious local street food, visit museums and relax along the beautiful Indian Ocean coastline. From the iconic Lotus Tower to the peaceful surroundings of Beira Lake and the lively atmosphere of Galle Face Green, Colombo offers something for every traveller.",
     highlights: ["Galle Face Green Sunset", "Pettah Floating Market & Bazaars", "Lotus Tower Skyline", "Gangaramaya Temple"],
     thingsToDo: ["Street Food Tour at Galle Face", "Shopping in Pettah", "Visit Gangaramaya Temple", "Stroll Independence Square"],
@@ -229,6 +239,7 @@ const placesData = {
     bestTime: "2-3 Days",
     entryFeeText: "Free Entry",
     distance: "3 km",
+    coords: { lat: 6.8404, lon: 81.8361 },
     about: "Arugam Bay is one of Sri Lanka's most popular beach and surfing destinations, famous for its beautiful golden beaches, world-class surf breakers, tropical landscapes and relaxed coastal atmosphere. Located on the southeastern coast of Sri Lanka, Arugam Bay attracts surfers and international travellers from around the world. Its warm ocean waters, palm-lined beaches and exciting outdoor activities make it a perfect destination for beach lovers, adventure seekers and nature enthusiasts. Beyond surfing, visitors can explore hidden coastal viewpoints, enjoy lagoon boat safaris, discover nearby wildlife reserves and experience the peaceful beauty of Sri Lanka's eastern coastline.",
     highlights: ["Main Point Surf Break", "Pottuvil Lagoon Safari", "Elephant Rock Viewpoint", "Vibrant Beach Culture"],
     thingsToDo: ["Surfing Lessons & Sessions", "Lagoon Boat Safari", "Sunset at Elephant Rock", "Beach Parties & Dining"],
@@ -250,12 +261,42 @@ const placesData = {
   }
 };
 
+function formatOsrmDuration(seconds) {
+  const totalMinutes = Math.round(seconds / 60);
+  if (totalMinutes < 60) {
+    return `${totalMinutes} mins`;
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  return mins > 0 ? `${hours} hr ${mins} mins` : `${hours} hr`;
+}
+
+async function fetchOsrmTravelTime(origin, destinationCoords) {
+  if (!destinationCoords) return null;
+  const url = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${destinationCoords.lon},${destinationCoords.lat}?overview=false`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`OSRM request failed (${response.status})`);
+  }
+  const data = await response.json();
+  const route = data?.routes?.[0];
+  if (!route || typeof route.duration !== 'number') {
+    return null;
+  }
+  return {
+    durationText: formatOsrmDuration(route.duration),
+    distanceKm: (route.distance / 1000).toFixed(1),
+    fromLabel: origin.label || 'Current Location',
+  };
+}
+
 export default function PlaceDetail() {
   const [searchParams] = useSearchParams();
   const [selectedImage, setSelectedImage] = useState(null);
   const [subscriberName, setSubscriberName] = useState('');
   const [subscriberEmail, setSubscriberEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
+  const [osrmTravelTime, setOsrmTravelTime] = useState('Calculating...');
 
   const placeKey = (searchParams.get("place") || "sigiriya").toLowerCase().replace(/\s+/g, "_");
   const place = placesData[placeKey] || placesData.sigiriya;
@@ -269,6 +310,49 @@ export default function PlaceDetail() {
       screenEl.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    setOsrmTravelTime('Calculating...');
+
+    const loadOsrmTravelTime = async (origin) => {
+      try {
+        const result = await fetchOsrmTravelTime(origin, place.coords);
+        if (!active) return;
+        if (result) {
+          setOsrmTravelTime(`${result.durationText} (${result.distanceKm} km from ${result.fromLabel})`);
+        } else {
+          setOsrmTravelTime('Unavailable');
+        }
+      } catch {
+        if (active) {
+          setOsrmTravelTime('Unavailable');
+        }
+      }
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          loadOsrmTravelTime({
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            label: 'Your Location',
+          });
+        },
+        () => {
+          loadOsrmTravelTime(DEFAULT_ORIGIN);
+        },
+        { timeout: 5000 }
+      );
+    } else {
+      loadOsrmTravelTime(DEFAULT_ORIGIN);
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [placeKey, place.coords]);
 
   useEffect(() => {
     scrollToTop();
@@ -581,6 +665,10 @@ export default function PlaceDetail() {
             <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
               <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>Distance from Hub</span>
               <strong style={{ color: '#0f172a' }}>{place.distance}</strong>
+            </div>
+            <div style={{ gridColumn: '1 / -1', background: '#f8fafc', padding: '12px', borderRadius: '0px' }}>
+              <span style={{ color: '#64748b', display: 'block', fontSize: '0.75rem' }}>OSRM Road Travel Time</span>
+              <strong style={{ color: '#0f172a' }}>{osrmTravelTime}</strong>
             </div>
           </div>
         </section>
