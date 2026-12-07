@@ -124,14 +124,14 @@ export default function Home() {
         // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           await emailjs.send(
-            'YOUR_SERVICE_ID',
-            'YOUR_TEMPLATE_ID',
+            'service_1sxyf28',
+            'template_u1w6ylw',
             {
               to_name: subscriberName.trim(),
               to_email: subscriberEmail.trim(),
-              message: 'Thank you for subscribing to Lanka Stay! You will now receive exclusive travel tips, destination updates, and special offers. Your journey, our care.'
+              message: 'Thank you for subscribing to Lanka Stay! We will continue to send you new offers, updates and inform new features. If you want to unsubscribe feel free to do so.',
             },
-            'YOUR_PUBLIC_KEY'
+            '1Hy2nkCY20Wl7pFFF'
           );
           alert('Successfully subscribed and confirmation email sent!');
         } catch (emailErr) {
