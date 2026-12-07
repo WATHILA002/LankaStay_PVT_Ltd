@@ -125,7 +125,7 @@ export default function Home() {
         try {
           await emailjs.send(
             'service_1sxyf28',
-            'template_u1w6ylw',
+            'template_u1w4yiw',
             {
               to_name: subscriberName.trim(),
               to_email: subscriberEmail.trim(),
