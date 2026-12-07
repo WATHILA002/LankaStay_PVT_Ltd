@@ -5,6 +5,7 @@ import { fetchLiveWeather } from '../utils/weatherApi';
 import GalleryCarousel from '../components/GalleryCarousel';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const SPONSORS = [
   { code: 'PM', name: 'PICK ME', hub: 'Sri Lanka(LK)' },
@@ -109,6 +110,17 @@ export default function Home() {
           alert('Subscription failed: ' + error.message);
         }
       } else {
+        await sendLankaStayEmail({
+          subject: 'New LankaStay Subscriber',
+          name: subscriberName.trim(),
+          email: subscriberEmail.trim(),
+          message: `Name: ${subscriberName.trim()}\nEmail: ${subscriberEmail.trim()}`,
+          extraDetails: {
+            Subscriber_Name: subscriberName.trim(),
+            Subscriber_Email: subscriberEmail.trim(),
+          },
+        });
+
         // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           await emailjs.send(
