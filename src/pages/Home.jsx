@@ -18,8 +18,18 @@ const SPONSORS = [
   { code: 'B', name: 'Booking.Com', hub: 'UK' },
 ];
 
+// Hero background photos that auto-change every 3 seconds
+const HERO_BG_IMAGES = [
+  assetUrl('/images/bgcc.png'),
+  assetUrl('https://media.istockphoto.com/id/2255375250/photo/sigiriya-rock-from-above-central-province-sri-lanka.jpg?s=612x612&w=0&k=20&c=6M-Y9Ukj-5t6FzVtWzqis-lBI9U7Ma0_5Uvc4e_8cds='),
+  assetUrl('https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00='),
+  assetUrl('https://media.istockphoto.com/id/2158988664/photo/aerial-view-of-famous-beach-of-the-south-coast-of-sri-lanka-area-near-the-town-of-weligama.jpg?s=612x612&w=0&k=20&c=pCZvRB9-HaJ6EQlGyo24xtpPjBJqPF4nhgJn-1ntEno='),
+  assetUrl('https://media.istockphoto.com/id/1087388190/photo/galle-forte-sri-lanka.jpg?s=612x612&w=0&k=20&c=Wf27EqjWMCXNSIolppM6DbCjIdhYQxXecK4rPApv6ug='),
+];
+
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [weather, setWeather] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -29,6 +39,15 @@ export default function Home() {
   const [subscribing, setSubscribing] = useState(false);
 
   const infiniteSponsors = [...SPONSORS, ...SPONSORS];
+
+  // Auto-change hero background every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % HERO_BG_IMAGES.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Fetch live weather on mount
   useEffect(() => {
@@ -154,9 +173,48 @@ export default function Home() {
       {/* Hero Section */}
       <section
         className="hero"
-        style={{ '--hero-bg': `url(${assetUrl('/images/bgcc.png')})` }}
+        style={{
+          '--hero-bg': `url(${HERO_BG_IMAGES[heroSlideIndex]})`,
+        }}
       >
-        <div className="top-bar">
+        {/* 3-Second Auto-Changing Background Layer */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: 'none',
+            overflow: 'hidden',
+            borderRadius: 'inherit',
+          }}
+        >
+          {HERO_BG_IMAGES.map((imgUrl, idx) => (
+            <div
+              key={`${imgUrl}-${idx}`}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: `url(${imgUrl})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                opacity: idx === heroSlideIndex ? 1 : 0,
+                transform: idx === heroSlideIndex ? 'scale(1.03)' : 'scale(1)',
+                transition: 'opacity 0.85s ease-in-out, transform 3s ease-out',
+              }}
+            />
+          ))}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.48) 100%)',
+            }}
+          />
+        </div>
+
+        {/* Direct children kept intact so existing .hero CSS rules (z-index, search-pill positioning, spacing) apply normally */}
+        <div className="top-bar" style={{ position: 'relative', zIndex: 1 }}>
           <i className="fa-solid fa-umbrella-beach logo-icon"></i>
           <div className="brand">
             <h1>Lanka <span>Stay</span></h1>
@@ -164,12 +222,35 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="kicker">SRI LANKA</p>
-        <h2 data-i18n="hero_title">Explore Sri Lanka with <span>Lanka Stay</span></h2>
-        <p data-i18n="hero_sub">Your island journey, all in one place.</p>
+        <p className="kicker" style={{ position: 'relative', zIndex: 1 }}>SRI LANKA</p>
+        <h2
+          data-i18n="hero_title"
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            color: '#ffffff',
+            fontSize: 'clamp(1.75rem, 5.2vw, 2.75rem)',
+            lineHeight: 1.18,
+            textShadow: '0 2px 10px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          Explore Sri Lanka with <span style={{ color: '#ffffff' }}>Lanka Stay</span>
+        </h2>
+        <p
+          data-i18n="hero_sub"
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            color: '#ffffff',
+            textShadow: '0 1px 6px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          Your island journey, all in one place.
+        </p>
 
         <form
           className="search-pill"
+          style={{ zIndex: 2 }}
           onSubmit={(e) => {
             e.preventDefault();
             window.location.href = '/explore';
@@ -441,20 +522,20 @@ export default function Home() {
             <p data-i18n="ele_t3" className="elephant-desc">
               Sri Lanka is home to the Asian elephant subspecies (Elephas maximus maximus). Human-elephant conflict and habitat loss severely threaten their survival. Join conservation efforts, support ethical elephant sanctuaries, and protect their natural migratory corridors.
             </p>
-          <div className="elephant-footer">
-            <div className="elephant-stat">
-             <i className="fa-solid fa-tree"></i>
-              <span data-i18n="ele_t4"><b>Udawalawe &amp; Minneriya</b> Protection Zones</span>
-            </div>
-             <a
+            <div className="elephant-footer">
+              <div className="elephant-stat">
+                <i className="fa-solid fa-tree"></i>
+                <span data-i18n="ele_t4"><b>Udawalawe &amp; Minneriya</b> Protection Zones</span>
+              </div>
+              <a
                 href="https://millenniumelephantfoundation.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="elephant-action-btn"
                 style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-             >
-              <span data-i18n="ele_btn">Support Now</span>
-             <i className="fa-solid fa-arrow-right"></i>
+              >
+                <span data-i18n="ele_btn">Support Now</span>
+                <i className="fa-solid fa-arrow-right"></i>
               </a>
             </div>
           </div>
@@ -718,47 +799,45 @@ export default function Home() {
         <div className="footer-block">
           <h3 className="footer-heading">OUR OFFICE</h3>
           <ul className="footer-contact-list">
-          <ul className="footer-contact-list">
-           <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
-             <span>Hotline: +94 85 345 3454</span>
-           </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-phone" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <span>Hotline: +94 85 345 3454</span>
+            </li>
+            <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+              <i className="fa-solid fa-phone-volume" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>General: +94 11 478 6784</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-brands fa-whatsapp" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Chat On WhatsApp</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-envelope" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>info@lankastay.com</span>
-           </li>
+            </li>
             <li style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-             <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
+              <i className="fa-solid fa-location-dot" style={{ marginTop: '3px', flexShrink: 0 }}></i>
               <span>Lanka Stay (Pvt) Ltd, No. 105/A1, Western Province, Sri Lanka</span>
-              </li>
-              </ul>
-            </ul>
-           </div>
+            </li>
+          </ul>
+        </div>
 
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>
           <form className="newsletter-form" onSubmit={handleSubscribeSubmit}>
-            <input 
-              type="text" 
-              placeholder="Your Name" 
-              value={subscriberName} 
-              onChange={(e) => setSubscriberName(e.target.value)} 
-              required 
+            <input
+              type="text"
+              placeholder="Your Name"
+              value={subscriberName}
+              onChange={(e) => setSubscriberName(e.target.value)}
+              required
             />
-            <input 
-              type="email" 
-              placeholder="Your Email" 
-              value={subscriberEmail} 
-              onChange={(e) => setSubscriberEmail(e.target.value)} 
-              required 
+            <input
+              type="email"
+              placeholder="Your Email"
+              value={subscriberEmail}
+              onChange={(e) => setSubscriberEmail(e.target.value)}
+              required
             />
             <button type="submit" disabled={subscribing}>
               {subscribing ? 'Subscribing...' : 'Subscribe Now'}
