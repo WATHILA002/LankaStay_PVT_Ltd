@@ -69,6 +69,7 @@ export default function Saved() {
     }
   };
 
+  // Supabase Database Handler & Safe EmailJS Confirmation for Newsletter Subscription
   const handleSubscribeSubmit = async (e) => {
     e.preventDefault();
     if (!subscriberName.trim() || !subscriberEmail.trim()) {
@@ -78,6 +79,7 @@ export default function Saved() {
 
     setSubscribing(true);
     try {
+      // 1. Save subscriber data to Supabase Database
       const { error } = await supabase
         .from('subscribers')
         .insert([{ name: subscriberName.trim(), email: subscriberEmail.trim() }]);
@@ -89,7 +91,35 @@ export default function Saved() {
           alert('Subscription failed: ' + error.message);
         }
       } else {
-        alert('Successfully subscribed to Lanka Stay!');
+        await sendLankaStayEmail({
+          subject: 'New LankaStay Subscriber',
+          name: subscriberName.trim(),
+          email: subscriberEmail.trim(),
+          message: `Name: ${subscriberName.trim()}\nEmail: ${subscriberEmail.trim()}`,
+          extraDetails: {
+            Subscriber_Name: subscriberName.trim(),
+            Subscriber_Email: subscriberEmail.trim(),
+          },
+        });
+
+        // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
+        try {
+          await emailjs.send(
+            'service_jl827et',
+            'template_u1w4yiw',
+            {
+              to_name: subscriberName.trim(),
+              to_email: subscriberEmail.trim(),
+              message: 'Thank you for subscribing to Lanka Stay! We will continue to send you new offers, updates and inform new features. If you want to unsubscribe feel free to do so.',
+            },
+            '1Hy2nkCY20Wl7pFFF'
+          );
+          alert('Successfully subscribed and confirmation email sent!');
+        } catch (emailErr) {
+          console.warn('EmailJS note: Configure your service ID, template ID, and public key to enable automatic emails.', emailErr);
+          alert('Successfully subscribed to Lanka Stay!');
+        }
+
         setSubscriberName('');
         setSubscriberEmail('');
       }

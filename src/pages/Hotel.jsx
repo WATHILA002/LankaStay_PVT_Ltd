@@ -321,6 +321,7 @@ export default function Hotel() {
     }
   };
 
+  // Supabase Database Handler & Safe EmailJS Confirmation for Newsletter Subscription
   const handleSubscribeSubmit = async (e) => {
     e.preventDefault();
     if (!subscriberName.trim() || !subscriberEmail.trim()) {
@@ -330,6 +331,7 @@ export default function Hotel() {
 
     setSubscribing(true);
     try {
+      // 1. Save subscriber data to Supabase Database
       const { error } = await supabase
         .from('subscribers')
         .insert([{ name: subscriberName.trim(), email: subscriberEmail.trim() }]);
@@ -341,16 +343,28 @@ export default function Hotel() {
           alert('Subscription failed: ' + error.message);
         }
       } else {
+        await sendLankaStayEmail({
+          subject: 'New LankaStay Subscriber',
+          name: subscriberName.trim(),
+          email: subscriberEmail.trim(),
+          message: `Name: ${subscriberName.trim()}\nEmail: ${subscriberEmail.trim()}`,
+          extraDetails: {
+            Subscriber_Name: subscriberName.trim(),
+            Subscriber_Email: subscriberEmail.trim(),
+          },
+        });
+
+        // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           await emailjs.send(
-            'YOUR_SERVICE_ID',
-            'YOUR_TEMPLATE_ID',
+            'service_jl827et',
+            'template_u1w4yiw',
             {
               to_name: subscriberName.trim(),
               to_email: subscriberEmail.trim(),
-              message: 'Thank you for subscribing to Lanka Stay! You will now receive exclusive travel tips, destination updates, and special offers. Your journey, our care.'
+              message: 'Thank you for subscribing to Lanka Stay! We will continue to send you new offers, updates and inform new features. If you want to unsubscribe feel free to do so.',
             },
-            'YOUR_PUBLIC_KEY'
+            '1Hy2nkCY20Wl7pFFF'
           );
           alert('Successfully subscribed and confirmation email sent!');
         } catch (emailErr) {
