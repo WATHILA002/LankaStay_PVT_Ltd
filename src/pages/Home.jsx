@@ -20,10 +20,10 @@ const SPONSORS = [
 
 // Hero background photos that auto-change every 3 seconds
 const HERO_BG_IMAGES = [
-  assetUrl('/images/bgcc.png'),
+  assetUrl('https://media.istockphoto.com/id/2263169984/photo/the-iconic-lotus-tower-a-striking-architectural-landmark-in-colombo.webp?a=1&b=1&s=612x612&w=0&k=20&c=3FXOUJXS849qTQuT9eiG-B8Q0rA8CNajJjvGee06MVk='),
   assetUrl('https://media.istockphoto.com/id/2255375250/photo/sigiriya-rock-from-above-central-province-sri-lanka.jpg?s=612x612&w=0&k=20&c=6M-Y9Ukj-5t6FzVtWzqis-lBI9U7Ma0_5Uvc4e_8cds='),
-  assetUrl('https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00='),
-  assetUrl('https://media.istockphoto.com/id/2158988664/photo/aerial-view-of-famous-beach-of-the-south-coast-of-sri-lanka-area-near-the-town-of-weligama.jpg?s=612x612&w=0&k=20&c=pCZvRB9-HaJ6EQlGyo24xtpPjBJqPF4nhgJn-1ntEno='),
+  assetUrl('https://media.istockphoto.com/id/519705262/photo/masks-and-dalada-maligawa-kandy-temple-view-sri-lanka.webp?a=1&b=1&s=612x612&w=0&k=20&c=lTQg8rQNSL-auR2rbcAcKbK0fFqCRIfKCBBTNi17LLE='),
+  assetUrl('https://images.unsplash.com/photo-1665849050332-8d5d7e59afb6?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
   assetUrl('https://media.istockphoto.com/id/1087388190/photo/galle-forte-sri-lanka.jpg?s=612x612&w=0&k=20&c=Wf27EqjWMCXNSIolppM6DbCjIdhYQxXecK4rPApv6ug='),
 ];
 
