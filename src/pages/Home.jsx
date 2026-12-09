@@ -143,7 +143,7 @@ export default function Home() {
         // 2. Try sending confirmation email via EmailJS (safely wrapped so it won't crash if placeholders are not set)
         try {
           await emailjs.send(
-            'service_1sxyf28',
+            'service_jl827et',
             'template_u1w4yiw',
             {
               to_name: subscriberName.trim(),
@@ -395,12 +395,12 @@ export default function Home() {
               <div className="icf-cards-viewport">
                 <div className="icf-cards-track" id="icfCardsTrack">
                   <Link to="/place?place=ella" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("https://media.istockphoto.com/id/2276217232/photo/demodara-nine-arch-bridge-in-ella-sri-lanka-with-blue-train-crossing-tropical-jungle-viaduct.jpg?s=612x612&w=0&k=20&c=GVST6Cjj6eBNu-7blnEc_GGxvC5CLkD0ZvjutNcfg00=")} alt="Ella" className="icf-card-img" />
+                    <img src={assetUrl("https://th.bing.com/th/id/OIP.G6x6rVhcGz5eZABZSyQwvAHaE9?w=221&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")} alt="Ella" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Ella</h3>
                   </Link>
                   <Link to="/place?place=yala_national_park" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("https://media.istockphoto.com/id/1688593566/photo/the-indian-leopard.jpg?s=612x612&w=0&k=20&c=KNtAfTMsZWdVtlmfNmV2arztyuixKmFk7m5MyEAe-FA=")} alt="Yala" className="icf-card-img" />
+                    <img src={assetUrl("https://plus.unsplash.com/premium_photo-1661876643563-00656cbd1d41?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")} alt="Yala" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Yala</h3>
                   </Link>
