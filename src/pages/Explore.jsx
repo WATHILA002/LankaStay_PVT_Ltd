@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 
 const destinationsData = [
@@ -172,7 +173,7 @@ export default function Explore() {
       setSubscribing(false);
     }
   };
-  
+
   return (
     <main className="screen">
       <header className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

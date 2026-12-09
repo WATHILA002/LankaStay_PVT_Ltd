@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const BASE = import.meta.env.BASE_URL;
 const API_BASE = import.meta.env.VITE_MONSOON_API_URL || 'http://localhost:8000';

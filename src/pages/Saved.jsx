@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 export default function Saved() {
   const [savedDestinations, setSavedDestinations] = useState([]);

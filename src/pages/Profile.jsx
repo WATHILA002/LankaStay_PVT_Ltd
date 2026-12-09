@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { recordActivity, loadActivity, formatRelativeTime } from '../utils/activityLogger';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const BASE = import.meta.env.BASE_URL;
 const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200';

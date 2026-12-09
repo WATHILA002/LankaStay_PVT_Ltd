@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
 import { recordActivity } from '../utils/activityLogger';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const DEFAULT_ORIGIN = { lat: 6.9271, lon: 79.8612, label: 'Colombo' };
 

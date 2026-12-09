@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { supabase } from '../SupabaseClient';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const BASE = import.meta.env.BASE_URL;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;

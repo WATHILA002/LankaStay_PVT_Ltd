@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
+import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const hotelsData = [
   {
@@ -1280,19 +1281,19 @@ export default function HotelDetail() {
         <div className="footer-newsletter-card">
           <h3 className="newsletter-sub">Subscribe to receive travel tips and exclusive offers.</h3>
           <form className="newsletter-form" onSubmit={handleSubscribeSubmit}>
-            <input 
-              type="text" 
-              placeholder="Your Name" 
-              value={subscriberName} 
-              onChange={(e) => setSubscriberName(e.target.value)} 
-              required 
+            <input
+              type="text"
+              placeholder="Your Name"
+              value={subscriberName}
+              onChange={(e) => setSubscriberName(e.target.value)}
+              required
             />
-            <input 
-              type="email" 
-              placeholder="Your Email" 
-              value={subscriberEmail} 
-              onChange={(e) => setSubscriberEmail(e.target.value)} 
-              required 
+            <input
+              type="email"
+              placeholder="Your Email"
+              value={subscriberEmail}
+              onChange={(e) => setSubscriberEmail(e.target.value)}
+              required
             />
             <button type="submit" disabled={subscribing}>
               {subscribing ? 'Subscribing...' : 'Subscribe Now'}
