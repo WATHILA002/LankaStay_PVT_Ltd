@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { getOsrmTravelMatrix, formatDriveTime, formatRoadKm } from '../utils/osrmMatrix';
+import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const DESTINATIONS = [
@@ -1968,7 +1969,7 @@ export default function Planner() {
             </button>
           </form>
         </div>
-        
+
         <div className="footer-legal">
           <p>&copy; 2026 <strong>Lanka Stay (Pvt) Ltd</strong>. All rights reserved.</p>
           <div className="footer-legal-links">

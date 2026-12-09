@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
+import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
 
 const BASE = import.meta.env.BASE_URL;
