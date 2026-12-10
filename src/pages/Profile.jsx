@@ -29,11 +29,42 @@ function compressAvatarFile(file, size = 120, quality = 0.75) {
   });
 }
 
+async function sendNewUserWelcomeEmail(userName, userEmail) {
+  if (!userEmail) return;
+
+  const signUpTime = new Date().toLocaleString('en-LK', {
+    timeZone: 'Asia/Colombo',
+  });
+
+  try {
+    await emailjs.send(
+      'service_jl827et',
+      'template_p22vxpy',
+      {
+        name: userName || 'Traveler',
+        to_name: userName || 'Traveler',
+        to_email: userEmail,
+        email: userEmail,
+        time: signUpTime,
+        message: `Welcome to LankaStay, ${userName || 'Traveler'}! Your new account has been created successfully. You can now save favorite places, manage bookings, and plan your Sri Lanka trip.`,
+      },
+      '1Hy2nkCY20Wl7pFFF'
+    );
+  } catch (emailErr) {
+    console.warn('New user welcome EmailJS warning:', emailErr);
+  }
+}
+
 export default function Profile() {
   const [authUser, setAuthUser] = useState(null);
   const [savedCount, setSavedCount] = useState(0);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [updatingAvatar, setUpdatingAvatar] = useState(false);
   const [customAvatar, setCustomAvatar] = useState('');
@@ -90,8 +121,12 @@ export default function Profile() {
       refreshUserState(session?.user ?? null);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsAuthModalOpen(false);
+        setIsResetPasswordModalOpen(true);
+      }
       refreshUserState(session?.user ?? null);
     });
 
@@ -155,6 +190,31 @@ export default function Profile() {
     const password = formData.password;
     const name = formData.name.trim();
 
+    if (isForgotPassword) {
+      if (!email) {
+        alert('Please enter your email address to receive a password reset link.');
+        return;
+      }
+
+      setAuthLoading(true);
+      try {
+        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl,
+        });
+        if (error) throw error;
+
+        alert('Password reset verification link sent! Please check your email inbox (and Spam folder), click the link, and set your new password.');
+        setIsForgotPassword(false);
+        setIsAuthModalOpen(false);
+      } catch (err) {
+        alert('Could not send reset email: ' + (err?.message || err));
+      } finally {
+        setAuthLoading(false);
+      }
+      return;
+    }
+
     if (!email || !password) {
       alert('Please enter both email and password.');
       return;
@@ -174,6 +234,9 @@ export default function Profile() {
           }
         });
         if (error) throw error;
+
+        const signedUpName = name || email.split('@')[0];
+        await sendNewUserWelcomeEmail(signedUpName, email);
 
         if (data.session?.user) {
           await recordActivity({
@@ -209,6 +272,45 @@ export default function Profile() {
       alert('Authentication error: ' + (err?.message || err));
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handlePasswordUpdateSubmit = async (e) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      alert('New password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      alert('Passwords do not match. Please re-enter.');
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (error) throw error;
+
+      await supabase.auth.signOut({ scope: 'local' });
+      localStorage.removeItem('lanka_stay_user');
+      setAuthUser(null);
+      setCustomAvatar('');
+      setSavedCount(0);
+      setRecentActivity([]);
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setIsResetPasswordModalOpen(false);
+      setIsSignUp(false);
+      setIsForgotPassword(false);
+      setIsAuthModalOpen(true);
+
+      alert('Password changed successfully! Please sign in with your new password.');
+    } catch (err) {
+      alert('Could not update password: ' + (err?.message || err));
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -418,6 +520,7 @@ export default function Profile() {
             type="button"
             onClick={() => {
               setIsSignUp(false);
+              setIsForgotPassword(false);
               setIsAuthModalOpen(true);
             }}
             style={{
@@ -611,7 +714,10 @@ export default function Profile() {
             }}
           >
             <span
-              onClick={() => setIsAuthModalOpen(false)}
+              onClick={() => {
+                setIsAuthModalOpen(false);
+                setIsForgotPassword(false);
+              }}
               style={{
                 position: 'absolute',
                 top: '15px',
@@ -628,19 +734,25 @@ export default function Profile() {
               style={{ fontSize: '1.3rem', marginBottom: '6px', color: '#0f172a' }}
               data-i18n="traveler_sign_in"
             >
-              {isSignUp ? 'Create Traveler Account' : 'Traveler Sign In'}
+              {isForgotPassword
+                ? 'Reset Your Password'
+                : isSignUp
+                ? 'Create Traveler Account'
+                : 'Traveler Sign In'}
             </h3>
             <p
               style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '20px' }}
               data-i18n="enter_details_upload_picture"
             >
-              {isSignUp
+              {isForgotPassword
+                ? 'Enter your account email and we will send you a verification link to set a new password.'
+                : isSignUp
                 ? 'Register with your email and password so your saved places stay private to your account.'
                 : 'Sign in with your account email and password to access your saved places.'}
             </p>
 
             <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              {isSignUp && (
+              {isSignUp && !isForgotPassword && (
                 <div>
                   <label
                     style={{
@@ -700,35 +812,55 @@ export default function Profile() {
                 />
               </div>
 
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.8rem',
-                    fontWeight: '600',
-                    marginBottom: '5px',
-                    color: '#334155'
-                  }}
-                >
-                  Password
-                </label>
-                <input
-                  type="password"
-                  placeholder="Enter password (min 6 characters)"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '10px',
-                    borderRadius: '12px',
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.9rem'
-                  }}
-                />
-              </div>
+              {!isForgotPassword && (
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                    <label
+                      style={{
+                        display: 'block',
+                        fontSize: '0.8rem',
+                        fontWeight: '600',
+                        color: '#334155'
+                      }}
+                    >
+                      Password
+                    </label>
+                    {!isSignUp && (
+                      <button
+                        type="button"
+                        onClick={() => setIsForgotPassword(true)}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#1d6b4f',
+                          fontSize: '0.78rem',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                          padding: 0
+                        }}
+                      >
+                        Forgot Password?
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    placeholder="Enter password (min 6 characters)"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '12px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '0.9rem'
+                    }}
+                  />
+                </div>
+              )}
 
-              {isSignUp && (
+              {isSignUp && !isForgotPassword && (
                 <div>
                   <label
                     style={{
@@ -773,26 +905,179 @@ export default function Profile() {
                   marginTop: '6px'
                 }}
               >
-                {authLoading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
+                {authLoading
+                  ? 'Please wait...'
+                  : isForgotPassword
+                  ? 'Send Verification Link'
+                  : isSignUp
+                  ? 'Create Account'
+                  : 'Sign In'}
               </button>
             </form>
 
-            <button
-              type="button"
-              onClick={() => setIsSignUp((prev) => !prev)}
+            {isForgotPassword ? (
+              <button
+                type="button"
+                onClick={() => setIsForgotPassword(false)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#1d6b4f',
+                  fontSize: '0.85rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  marginTop: '14px',
+                  width: '100%'
+                }}
+              >
+                Back to Sign In
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsSignUp((prev) => !prev)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#1d6b4f',
+                  fontSize: '0.85rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  marginTop: '14px',
+                  width: '100%'
+                }}
+              >
+                {isSignUp ? 'Already have an account? Sign In' : 'Need an account? Register here'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Set New Password Modal (Opens after clicking Email Verification Link) */}
+      {isResetPasswordModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            background: 'rgba(0, 0, 0, 0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '20px'
+          }}
+        >
+          <div
+            style={{
+              background: '#fff',
+              width: '100%',
+              maxWidth: '400px',
+              padding: '30px',
+              borderRadius: '12px',
+              position: 'relative',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+            }}
+          >
+            <span
+              onClick={() => setIsResetPasswordModalOpen(false)}
               style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#1d6b4f',
-                fontSize: '0.85rem',
-                fontWeight: '600',
+                position: 'absolute',
+                top: '15px',
+                right: '20px',
+                fontSize: '1.5rem',
                 cursor: 'pointer',
-                marginTop: '14px',
-                width: '100%'
+                fontWeight: 'bold'
               }}
             >
-              {isSignUp ? 'Already have an account? Sign In' : 'Need an account? Register here'}
-            </button>
+              &times;
+            </span>
+
+            <h3 style={{ fontSize: '1.3rem', marginBottom: '6px', color: '#0f172a' }}>
+              Set New Password
+            </h3>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '20px' }}>
+              Email verified! Enter your new password below, then re-sign in to your account.
+            </p>
+
+            <form onSubmit={handlePasswordUpdateSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+              <div>
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '0.8rem',
+                    fontWeight: '600',
+                    marginBottom: '5px',
+                    color: '#334155'
+                  }}
+                >
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  placeholder="Enter new password (min 6 characters)"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    borderRadius: '12px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.9rem'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '0.8rem',
+                    fontWeight: '600',
+                    marginBottom: '5px',
+                    color: '#334155'
+                  }}
+                >
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  placeholder="Re-enter new password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    borderRadius: '12px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.9rem'
+                  }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={resetLoading}
+                style={{
+                  background: '#0f172a',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '12px',
+                  borderRadius: '0px',
+                  fontSize: '0.95rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  marginTop: '6px'
+                }}
+              >
+                {resetLoading ? 'Updating Password...' : 'Save Password & Re-Sign In'}
+              </button>
+            </form>
           </div>
         </div>
       )}
