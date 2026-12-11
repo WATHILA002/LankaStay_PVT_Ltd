@@ -7435,3 +7435,45 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
     grid-column: 1 / -1 !important;
   }
 }
+
+.snow-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+/* Light mode (dark enough to see clearly on white/light backgrounds) */
+.snowflake {
+  position: absolute;
+  top: -16px;
+  background-color: #64748b;
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(100, 116, 139, 0.45);
+  will-change: transform;
+  animation-name: lankastay-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Dark mode (bright white flakes when dark-mode is active) */
+.dark-mode .snowflake,
+.app.dark-mode .snowflake {
+  background-color: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+@keyframes lankastay-snow-fall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-18px, 105vh, 0);
+  }
+}

@@ -27,6 +27,41 @@ const HERO_BG_IMAGES = [
   assetUrl('https://media.istockphoto.com/id/1087388190/photo/galle-forte-sri-lanka.jpg?s=612x612&w=0&k=20&c=Wf27EqjWMCXNSIolppM6DbCjIdhYQxXecK4rPApv6ug='),
 ];
 
+function SnowfallEffect() {
+  const [snowflakes, setSnowflakes] = useState([]);
+
+  useEffect(() => {
+    const flakes = Array.from({ length: 50 }).map((_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      size: Math.random() * 5 + 4, // 4px - 9px so flakes are easy to spot
+      delay: -(Math.random() * 8), // negative delay starts flakes mid-fall immediately
+      duration: Math.random() * 6 + 6,
+      opacity: Math.random() * 0.65 + 0.35,
+    }));
+    setSnowflakes(flakes);
+  }, []);
+
+  return (
+    <div className="snow-container" aria-hidden="true">
+      {snowflakes.map((flake) => (
+        <span
+          key={flake.id}
+          className="snowflake"
+          style={{
+            left: `${flake.left}%`,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
+            animationDelay: `${flake.delay}s`,
+            animationDuration: `${flake.duration}s`,
+            opacity: flake.opacity,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -170,6 +205,8 @@ export default function Home() {
 
   return (
     <main className="screen">
+      <SnowfallEffect />
+
       {/* Hero Section */}
       <section
         className="hero"
@@ -573,7 +610,7 @@ export default function Home() {
           </article>
         </div>
       </section>
-      
+
       <section className="xmas-story-section" aria-label="Christmas Holiday Feature">
         <article className="xmas-story-card">
          <div className="xmas-story-media">

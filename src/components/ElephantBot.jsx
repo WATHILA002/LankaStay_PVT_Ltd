@@ -51,8 +51,6 @@ export default function ElephantBot() {
       '<g class="ear ear-l"><ellipse cx="24" cy="48" rx="21" ry="26" fill="#8fa6cb"/><ellipse cx="25.5" cy="49" rx="12.5" ry="18" fill="#f6bccb"/></g>' +
       '<g class="ear ear-r"><ellipse cx="96" cy="48" rx="21" ry="26" fill="#8fa6cb"/><ellipse cx="94.5" cy="49" rx="12.5" ry="18" fill="#f6bccb"/></g>' +
       '<circle cx="60" cy="50" r="32" fill="#a9bddb"/>' +
-      '<path d="M40 32 Q60 14 80 32 Q60 25 40 32z" fill="#f0b429"/>' +
-      '<path d="M60 21 l4 6 h-8z" fill="#b3262f"/>' +
       '<circle cx="41" cy="62" r="6" fill="#f6bccb" opacity=".85"/>' +
       '<circle cx="79" cy="62" r="6" fill="#f6bccb" opacity=".85"/>' +
       '<g class="eyes eyes-open">' +
@@ -71,6 +69,12 @@ export default function ElephantBot() {
       '<path d="M70 72 q6 6 2 11 q-2 -5 -6 -7z" fill="#fffaf0"/>' +
       '<g class="trunk"><path d="M60 58 C60 80 62 88 53 93" fill="none" stroke="#a9bddb" stroke-width="14" stroke-linecap="round"/>' +
       '<path d="M57 70 q3 1 6 0 M57 78 q3 1 6 0" stroke="#8fa6cb" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>' +
+      '<g class="xmas-hat">' +
+        '<path d="M38 25 C41 8 66 2 88 16 C82 20 77 22 72 25 C61 19 49 20 38 25 Z" fill="#d92626"/>' +
+        '<path d="M45 22 C49 12 64 8 79 15" fill="none" stroke="#ff5c5c" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>' +
+        '<rect x="35" y="21" width="50" height="9" rx="4.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>' +
+        '<circle cx="90" cy="17" r="5.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>' +
+      '</g>' +
       '</g></svg>';
 
     const root = document.createElement('div');
