@@ -5,6 +5,25 @@ import { assetUrl } from '../utils/assetUrl';
 import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
 
+const USD_RATE = 1 / 300; 
+
+function getSavedCurrency() {
+  const saved = (localStorage.getItem('lankastay_currency') || 'LKR').toUpperCase();
+  return saved === 'USD' ? 'USD' : 'LKR';
+}
+
+function formatPriceByCurrency(lkrAmount, currency) {
+  const amount = Number(lkrAmount || 0);
+  if (currency === 'USD') {
+    const usd = amount * USD_RATE;
+    return `$${usd.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+  }
+  return `LKR ${amount.toLocaleString()}`;
+}
+
 const hotelsData = [
   {
     id: 101,
@@ -291,6 +310,23 @@ export default function HotelDetail() {
   const navigate = useNavigate();
   const hotelId = parseInt(searchParams.get('id') || '101', 10);
   const hotel = hotelsData.find(h => h.id === hotelId) || hotelsData[0];
+
+  const [currency, setCurrency] = useState(getSavedCurrency);
+
+  useEffect(() => {
+    const syncCurrency = (e) => {
+      const nextCurr = e?.detail || getSavedCurrency();
+      setCurrency(nextCurr === 'USD' ? 'USD' : 'LKR');
+    };
+
+    window.addEventListener('currencyChange', syncCurrency);
+    window.addEventListener('storage', syncCurrency);
+
+    return () => {
+      window.removeEventListener('currencyChange', syncCurrency);
+      window.removeEventListener('storage', syncCurrency);
+    };
+  }, []);
 
   const [activeImage, setActiveImage] = useState(hotel.images[0]);
 
@@ -877,10 +913,10 @@ export default function HotelDetail() {
               <h3 style={{ margin: '0 0 8px 0', fontSize: '16px' }}>Special Rates</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <span style={{ textDecoration: 'line-through', color: '#888', fontSize: '14px' }}>
-                  LKR {hotel.price.toLocaleString()}
+                  {formatPriceByCurrency(hotel.price, currency)}
                 </span>
                 <b style={{ color: '#1d6b4f', fontSize: '18px' }}>
-                  LKR {discountedRate.toLocaleString()} <span style={{ fontSize: '12px', fontWeight: 'normal' }}>/ night</span>
+                  {formatPriceByCurrency(discountedRate, currency)} <span style={{ fontSize: '12px', fontWeight: 'normal' }}>/ night</span>
                 </b>
                 <span style={{ background: '#e2f6ed', color: '#1d6b4f', padding: '2px 8px', borderRadius: '0px', fontSize: '12px', fontWeight: 'bold' }}>
                   20% OFF Applied
@@ -1107,7 +1143,7 @@ export default function HotelDetail() {
 
               {nightsCount > 0 && (
                 <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '10px', padding: '10px 12px', fontSize: '13px', color: '#065f46' }}>
-                  <strong>{nightsCount}</strong> night{nightsCount > 1 ? 's' : ''} selected · Total: <strong>LKR {totalBookingAmount.toLocaleString()}</strong>
+                  <strong>{nightsCount}</strong> night{nightsCount > 1 ? 's' : ''} selected · Total: <strong>{formatPriceByCurrency(totalBookingAmount, currency)}</strong>
                 </div>
               )}
 

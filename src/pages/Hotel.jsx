@@ -5,6 +5,25 @@ import { assetUrl } from '../utils/assetUrl';
 import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
 
+const USD_RATE = 1 / 300; // Update to your current LKR-to-USD rate if needed
+
+function getSavedCurrency() {
+  const saved = (localStorage.getItem('lankastay_currency') || 'LKR').toUpperCase();
+  return saved === 'USD' ? 'USD' : 'LKR';
+}
+
+function formatPriceByCurrency(lkrAmount, currency) {
+  const amount = Number(lkrAmount || 0);
+  if (currency === 'USD') {
+    const usd = amount * USD_RATE;
+    return `$${usd.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+  }
+  return `LKR ${amount.toLocaleString()}`;
+}
+
 const BASE = import.meta.env.BASE_URL;
 const API_BASE = import.meta.env.VITE_MONSOON_API_URL || 'http://localhost:8000';
 
@@ -183,6 +202,7 @@ function fallbackMonsoonRank(list, month) {
 }
 
 export default function Hotel() {
+  const [currency, setCurrency] = useState(getSavedCurrency);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [rankedHotels, setRankedHotels] = useState(() => fallbackMonsoonRank(hotelsData, new Date().getMonth() + 1));
   const [monsoonBanner, setMonsoonBanner] = useState(
@@ -199,6 +219,21 @@ export default function Hotel() {
   const [subscribing, setSubscribing] = useState(false);
   const navigate = useNavigate();
   const discountRate = 0.20;
+
+  useEffect(() => {
+    const syncCurrency = (e) => {
+      const nextCurr = e?.detail || getSavedCurrency();
+      setCurrency(nextCurr === 'USD' ? 'USD' : 'LKR');
+    };
+
+    window.addEventListener('currencyChange', syncCurrency);
+    window.addEventListener('storage', syncCurrency);
+
+    return () => {
+      window.removeEventListener('currencyChange', syncCurrency);
+      window.removeEventListener('storage', syncCurrency);
+    };
+  }, []);
 
   useEffect(() => {
     fetchSavedItems();
@@ -538,10 +573,10 @@ export default function Hotel() {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <span style={{ textDecoration: 'line-through', color: '#888', fontSize: '13px' }}>
-                        LKR {h.price.toLocaleString()}
+                        {formatPriceByCurrency(h.price, currency)}
                       </span>
                       <b style={{ color: '#1d6b4f', fontSize: '15px' }}>
-                        LKR {discountedPrice.toLocaleString()} / night
+                        {formatPriceByCurrency(discountedPrice, currency)} / night
                       </b>
                       <span
                         style={{
