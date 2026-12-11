@@ -143,10 +143,11 @@ export default function Navbar() {
           <Link to="/hotels" className="drawer-link" onClick={toggleMenu}>Hotel Packages</Link>
           <Link to="/explore" className="drawer-link" onClick={toggleMenu}>Explore</Link>
           <Link to="/planner" className="drawer-link" onClick={toggleMenu}>Trip Planner</Link>
+          <Link to="/map" className="drawer-link" onClick={toggleMenu}>Map</Link>
+          <Link to="/saved" className="drawer-link" onClick={toggleMenu}>Saved</Link>
           <Link to="/profile" className="drawer-link" onClick={toggleMenu}>Profile</Link>
 
           <span className="drawer-section-title">MORE</span>
-          <Link to="/saved" className="drawer-link" onClick={toggleMenu}>Saved</Link>
           <Link to="/" className="drawer-link" onClick={toggleMenu}>Blog</Link>
           <Link to="/" className="drawer-link" onClick={toggleMenu}>Why Us</Link>
           <Link to="/" className="drawer-link" onClick={toggleMenu}>Testimonials</Link>
