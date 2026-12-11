@@ -6452,11 +6452,11 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
   /* 3D gallery */
   .gallery-section { height: 480px; }
   .gallery-section .carousel-track { height: 340px; }
-  .gallery-section .card { width: 220px; height: 300px; }
-  .gallery-section .card[data-pos="1"] { transform: translateX(190px) scale(0.85); }
-  .gallery-section .card[data-pos="-1"] { transform: translateX(-190px) scale(0.85); }
-  .gallery-section .card[data-pos="2"] { transform: translateX(340px) scale(0.7); }
-  .gallery-section .card[data-pos="-2"] { transform: translateX(-340px) scale(0.7); }
+  .gallery-section .card { width: 300px; height: 410px; }
+  .gallery-section .card[data-pos="1"] { transform: translateX(230px) scale(0.85); }
+  .gallery-section .card[data-pos="-1"] { transform: translateX(-230px) scale(0.85); }
+  .gallery-section .card[data-pos="2"] { transform: translateX(410px) scale(0.7); }
+  .gallery-section .card[data-pos="-2"] { transform: translateX(-410px) scale(0.7); }
   .gallery-section .nav-arrow.left { left: var(--gap-x); }
   .gallery-section .nav-arrow.right { right: var(--gap-x); }
 
@@ -6467,45 +6467,94 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
 
   .dest-main-title { font-size: 38px; }
   .dest-main-desc { font-size: 15px; max-width: 640px; }
-  .dest-detail-card { max-width: 800px; margin: 0 auto; padding: 32px; }
+  .dest-detail-card { max-width: 1440px; width: 94%; margin: 0 auto; padding: 48px 56px; }
 
   /* Elephant, video, features */
-  .elephant-section { padding: 32px var(--gap-x); }
-  .elephant-img-wrapper { width: 50%; min-height: 340px; }
-  .elephant-content { width: 50%; padding: 36px; justify-content: center; gap: 12px; }
-  .elephant-title { font-size: 28px; }
-  .elephant-desc { font-size: 15px; }
-  .elephant-action-btn { align-self: flex-start; padding: 12px 24px; font-size: 14px; }
+  .elephant-section { 
+    padding: 32px var(--gap-x); 
+  }
+  .elephant-img-wrapper { 
+    width: 50%; 
+    min-height: 340px; 
+  }
+  .elephant-content { 
+    width: 50%; 
+    padding: 36px; 
+    justify-content: center; 
+    gap: 12px; 
+  }
+  .elephant-title { 
+    font-size: 28px; 
+  }
+  .elephant-desc { 
+    font-size: 15px; 
+  }
+  .elephant-action-btn { 
+    align-self: flex-start; 
+    padding: 12px 24px; 
+    font-size: 14px; 
+  }
 
-  .video-section { gap: 48px; padding: 0 var(--gap-x); margin-top: 32px; margin-bottom: 32px; }
-  .video-title { font-size: 30px; }
-  .video-desc { font-size: 16px; }
-  .video-card { max-width: 280px; }
+  .video-section { 
+    gap: 48px; 
+    padding: 0 var(--gap-x); 
+    margin-top: 32px; 
+    margin-bottom: 32px; 
+  }
+  .video-title { 
+    font-size: 30px; 
+  }
+  .video-desc { 
+    font-size: 16px; 
+  }
+  .video-card { 
+    max-width: 280px; 
+  }
 
-  .features-section { padding: 32px var(--gap-x); }
+  .features-section { 
+    padding: 32px var(--gap-x); 
+  }
   .features-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
   }
 
-  .icf-wrapper { padding: 24px var(--gap-x); }
-  .icf-section-title { font-size: 1.5rem; }
-  .icf-destination-card { height: 320px; }
+  .icf-wrapper { 
+    padding: 24px var(--gap-x); 
+  }
+  .icf-section-title { 
+    font-size: 1.5rem; 
+  }
+  .icf-destination-card { 
+    height: 320px; 
+  }
 
-  .afk-blog-section { min-height: 0; }
+  .afk-blog-section { 
+    min-height: 0; 
+  }
   .afk-blog-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     max-width: var(--page-w);
   }
-  .afk-blog-card { height: 300px; }
+  .afk-blog-card { 
+    height: 300px; 
+  }
 
-  .faq-container { max-width: 860px; }
-  .faq-title { font-size: 34px; }
-  .faq-question { font-size: 16px; }
+  .faq-container { 
+    max-width: 860px; 
+  }
+  .faq-title { 
+    font-size: 34px; 
+  }
+  .faq-question { 
+    font-size: 16px; 
+  }
   .faq-desc,
-  .faq-answer { font-size: 15px; }
+  .faq-answer { 
+    font-size: 15px; 
+  }
 
   /* Explore, Hotels, Saved: card grid */
   .list {
@@ -6516,9 +6565,16 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
   }
 
   .list > .monsoon-warning,
-  .list > .empty { grid-column: 1 / -1; }
-  .dest-card { height: 260px; margin-bottom: 0; }
-  .dest-img-wrapper { height: 220px; }
+  .list > .empty { 
+    grid-column: 1 / -1; 
+  }
+  .dest-card { 
+    height: 260px; 
+    margin-bottom: 0; 
+  }
+  .dest-img-wrapper { 
+    height: 220px; 
+  }
 
   .loc-hotels-grid {
     display: grid;
@@ -6527,29 +6583,72 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
   }
 
   /* Place and hotel detail */
-  .loc-hero { height: 440px; }
-  .loc-hero-overlay { padding: 28px var(--side); }
-  .loc-title-text { font-size: 3rem; }
-  .loc-subtitle-text { font-size: 1.05rem; }
-  .loc-container { padding: 28px var(--gap-x); }
-  .loc-stats-bar { padding: 22px; }
-  .loc-section { padding: 28px; }
+  .loc-hero { 
+    height: 440px; 
+  }
+  .loc-hero-overlay { 
+    padding: 28px var(--side); 
+  }
+  .loc-title-text { 
+    font-size: 3rem; 
+  }
+  .loc-subtitle-text { 
+    font-size: 1.05rem; 
+  }
+  .loc-container { 
+    padding: 28px var(--gap-x); 
+  }
+  .loc-stats-bar { 
+    padding: 22px; 
+  }
+  .loc-section { 
+    padding: 28px; 
+  }
 
   /* Profile */
   .me,
-  .menu-item { max-width: 800px; }
-  .me { padding-top: 32px; padding-bottom: 24px; }
-  .menu-item { margin: 0 auto 12px; padding: 18px 22px; font-size: 15px; }
+  .menu-item { 
+    max-width: 800px; 
+  }
+  .me { 
+    padding-top: 32px; 
+    padding-bottom: 24px; 
+  }
+  .menu-item { 
+    margin: 0 auto 12px; 
+    padding: 18px 22px; 
+    font-size: 15px; 
+  }
 
   /* Trip planner */
-  .planner-screen { min-height: 0; padding: 32px var(--gap-x) 48px; }
-  .planner-wrapper { max-width: 760px; }
-  .plan-card { padding: 32px; }
-  .plan-dest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .plan-type { padding: 16px 12px; font-size: 13px; }
-  .plan-type i { font-size: 18px; }
-  .plan-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .plan-score-card { flex-direction: row; text-align: left; }
+  .planner-screen { 
+    min-height: 0; 
+    padding: 32px var(--gap-x) 48px; 
+  }
+  .planner-wrapper { 
+    max-width: 760px; 
+  }
+  .plan-card { 
+    padding: 32px; 
+  }
+  .plan-dest-grid { 
+    grid-template-columns: repeat(3, minmax(0, 1fr)); 
+    gap: 12px; 
+  }
+  .plan-type { 
+    padding: 16px 12px; 
+    font-size: 13px; 
+  }
+  .plan-type i { 
+    font-size: 18px; 
+  }
+  .plan-stats { 
+    grid-template-columns: repeat(4, minmax(0, 1fr)); 
+  }
+  .plan-score-card { 
+    flex-direction: row; 
+    text-align: left; 
+  }
 
   /* Footer: columns */
   .app-footer {
@@ -6560,11 +6659,21 @@ body.dark-mode { background: #000 !important; color: #f3f5f6; }
     padding: 56px var(--side) 40px;
   }
 
-  .app-footer > * { grid-column: 1 / -1; }
-  .app-footer > .footer-block { grid-column: auto; }
-  .newsletter-form { flex-direction: row; justify-content: center; }
-  .newsletter-form input { width: 360px; }
-  .newsletter-form button { padding: 12px 24px; }
+  .app-footer > * { 
+    grid-column: 1 / -1; 
+  }
+  .app-footer > .footer-block { 
+    grid-column: auto; 
+  }
+  .newsletter-form { 
+    flex-direction: row; justify-content: center; 
+  }
+  .newsletter-form input { 
+    width: 360px; 
+  }
+  .newsletter-form button { 
+    padding: 12px 24px; 
+  }
 
   /* Travel Stories: two banners side by side (!important beats inline styles) */
   .blog-section :has(> .blog-card),
@@ -6661,15 +6770,21 @@ body.dark .forecast-pills .pill,
     padding-top: 16px;
   }
 
-  .hd-main-photo { height: 420px !important; }
-  .hd-main-photo img { border-radius: 16px 16px 0 0 !important; }
+  .hd-main-photo { 
+    height: 420px !important; 
+  }
+  .hd-main-photo img { 
+    border-radius: 16px 16px 0 0 !important; 
+  }
 
   .booking-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
 
-  .booking-panel { padding: 24px; }
+  .booking-panel { 
+    padding: 24px; 
+  }
 }
 
 /* ===== Photo gallery: add className="photo-grid" to the div around the photos ===== */
@@ -6802,9 +6917,15 @@ body.dark .forecast-pills .pill,
     gap: 20px !important;
   }
 
-  .loc-section a[href*="place-detail"] img { height: 220px !important; }
-  .loc-section a[href*="place-detail"] > div { padding: 16px 18px !important; }
-  .loc-section a[href*="place-detail"] > div > div:first-child { font-size: 1.15rem !important; }
+  .loc-section a[href*="place-detail"] img { 
+    height: 220px !important; 
+  }
+  .loc-section a[href*="place-detail"] > div { 
+    padding: 16px 18px !important; 
+  }
+  .loc-section a[href*="place-detail"] > div > div:first-child { 
+    font-size: 1.15rem !important; 
+  }
 }
 
 @media (min-width: 1024px) {
@@ -6886,9 +7007,15 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
     gap: 18px !important;
   }
 
-  section > h3 + div > a[href*="place-detail"] img { height: 220px !important; }
-  section > h3 + div > a[href*="place-detail"] > div { padding: 48px 18px 16px !important; }
-  section > h3 + div > a[href*="place-detail"] > div > div:first-child { font-size: 1.15rem !important; }
+  section > h3 + div > a[href*="place-detail"] img { 
+    height: 220px !important; 
+  }
+  section > h3 + div > a[href*="place-detail"] > div { 
+    padding: 48px 18px 16px !important; 
+  }
+  section > h3 + div > a[href*="place-detail"] > div > div:first-child { 
+    font-size: 1.15rem !important; 
+  }
 }
 
 /* =========================================================
