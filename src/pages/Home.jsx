@@ -394,10 +394,10 @@ export default function Home() {
               </button>
               <div className="icf-cards-viewport">
                 <div className="icf-cards-track" id="icfCardsTrack">
-                  <Link to="/place?place=ella" className="icf-destination-card" style={{ textDecoration: 'none' }}>
-                    <img src={assetUrl("https://th.bing.com/th/id/OIP.G6x6rVhcGz5eZABZSyQwvAHaE9?w=221&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")} alt="Ella" className="icf-card-img" />
+                  <Link to="/place?place=colombo" className="icf-destination-card" style={{ textDecoration: 'none' }}>
+                    <img src={assetUrl("https://media.istockphoto.com/id/2284128292/photo/colombo-city-skyline-with-modern-buildings-and-urban-landscape-sri-lanka.jpg?s=612x612&w=0&k=20&c=4EPldo9MF0hSyGGP-qtE3iHq5pD2UgOYGYQMIDrtvjU=")} alt="Colombo" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
-                    <h3 className="icf-card-title">Ella</h3>
+                    <h3 className="icf-card-title">Colombo</h3>
                   </Link>
                   <Link to="/place?place=yala_national_park" className="icf-destination-card" style={{ textDecoration: 'none' }}>
                     <img src={assetUrl("https://plus.unsplash.com/premium_photo-1661876643563-00656cbd1d41?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")} alt="Yala" className="icf-card-img" />
@@ -408,6 +408,11 @@ export default function Home() {
                     <img src={assetUrl("https://media.istockphoto.com/id/2158988664/photo/aerial-view-of-famous-beach-of-the-south-coast-of-sri-lanka-area-near-the-town-of-weligama.jpg?s=612x612&w=0&k=20&c=pCZvRB9-HaJ6EQlGyo24xtpPjBJqPF4nhgJn-1ntEno=")} alt="Mirissa" className="icf-card-img" />
                     <div className="icf-card-overlay"></div>
                     <h3 className="icf-card-title">Mirissa</h3>
+                  </Link>
+                  <Link to="/place?place=ella" className="icf-destination-card" style={{ textDecoration: 'none' }}>
+                    <img src={assetUrl("https://th.bing.com/th/id/OIP.G6x6rVhcGz5eZABZSyQwvAHaE9?w=221&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")} alt="Ella" className="icf-card-img" />
+                    <div className="icf-card-overlay"></div>
+                    <h3 className="icf-card-title">Ella</h3>
                   </Link>
                   <Link to="/place?place=sigiriya" className="icf-destination-card" style={{ textDecoration: 'none' }}>
                     <img src={assetUrl("https://media.istockphoto.com/id/2255375250/photo/sigiriya-rock-from-above-central-province-sri-lanka.jpg?s=612x612&w=0&k=20&c=6M-Y9Ukj-5t6FzVtWzqis-lBI9U7Ma0_5Uvc4e_8cds=")} alt="Sigiriya" className="icf-card-img" />
