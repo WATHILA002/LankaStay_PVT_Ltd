@@ -573,6 +573,27 @@ export default function Home() {
           </article>
         </div>
       </section>
+      
+      <section className="xmas-story-section" aria-label="Christmas Holiday Feature">
+        <article className="xmas-story-card">
+         <div className="xmas-story-media">
+          <img
+            src={assetUrl("https://th.bing.com/th/id/OIP.Ai8pdBbNSt7fESz_ze0VNgHaEK?w=279&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")}
+            alt="Festive Christmas lights and tropical holiday celebration in Sri Lanka"
+            className="xmas-story-img"
+          />
+         </div>
+
+         <div className="xmas-story-body">
+          <p className="xmas-story-meta">December 25, 18:00</p>
+           <h3 className="xmas-story-title">Merry Christmas &amp; Festive Escapes</h3>
+          <p className="xmas-story-desc">
+            Celebrate the holiday season across Sri Lanka with cozy coastal stays, misty hill-country
+            retreats, and curated festive itineraries tailored for unforgettable memories.
+          </p>
+         </div>
+        </article>
+      </section>
 
       {/* Video Section */}
       <section className="video-section">
