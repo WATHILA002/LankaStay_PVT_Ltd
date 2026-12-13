@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { fetchLiveWeather } from '../utils/weatherApi';
 import GalleryCarousel from '../components/GalleryCarousel';
@@ -17,6 +17,41 @@ const SPONSORS = [
   { code: 'PS', name: 'Plam Stay', hub: 'Sri Lanka(LK)' },
   { code: 'UC', name: 'Urban Cab', hub: 'Sri Lanka(LK)' },
   { code: 'B', name: 'Booking.Com', hub: 'UK' },
+];
+
+const SITE_SEARCH_ITEMS = [
+  // Places (matching /place?place=... routes)
+  { title: 'Kandy', category: 'Place Detail', route: '/place?place=kandy' },
+  { title: 'Colombo', category: 'Place Detail', route: '/place?place=colombo' },
+  { title: 'Yala', category: 'Place Detail', route: '/place?place=yala_national_park' },
+  { title: 'Mirissa', category: 'Place Detail', route: '/place?place=mirissa' },
+  { title: 'Ella', category: 'Place Detail', route: '/place?place=ella' },
+  { title: 'Sigiriya', category: 'Place Detail', route: '/place?place=sigiriya' },
+  { title: 'Galle', category: 'Place Detail', route: '/place?place=galle' },
+  { title: 'Nuwara Eliya', category: 'Place Detail', route: '/place?place=nuwara_eliya' },
+  { title: 'Arugambay', category: 'Place Detail', route: '/place?place=arugambay' },
+
+  // Core Pages
+  { title: 'Hotels', category: 'Page', route: '/hotels' },
+  { title: 'Planner', category: 'Page', route: '/planner' },
+  { title: 'Map', category: 'Page', route: '/map' },
+  { title: 'Explore', category: 'Page', route: '/explore' },
+  { title: 'Profile', category: 'Page', route: '/profile' },
+  { title: 'Saved', category: 'Page', route: '/saved' },
+  { title: 'place detail', category: 'Page', route: '/place?place=kandy' },
+  { title: 'Hotel detail', category: 'Page', route: '/hotel-detail?id=101' },
+
+  // Hotels
+  { title: 'Water Garden Sigiriya', category: 'Hotel', route: '/hotel-detail?id=101' },
+  { title: 'Uga Bay Pasikuda', category: 'Hotel', route: '/hotel-detail?id=102' },
+  { title: 'Avani Bentota Resort', category: 'Hotel', route: '/hotel-detail?id=103' },
+  { title: 'Argyle Luxury Hatton', category: 'Hotel', route: '/hotel-detail?id=104' },
+  { title: 'Aliya Resort and Spa Sigiriya', category: 'Hotel', route: '/hotel-detail?id=105' },
+  { title: 'Jetwing Lighthouse Galle', category: 'Hotel', route: '/hotel-detail?id=106' },
+  { title: '98 Acres Resort & Spa Ella', category: 'Hotel', route: '/hotel-detail?id=107' },
+  { title: 'Cinnamon Wild Yala', category: 'Hotel', route: '/hotel-detail?id=108' },
+  { title: 'Theva Residency Kandy', category: 'Hotel', route: '/hotel-detail?id=109' },
+  { title: 'Heritance Negombo', category: 'Hotel', route: '/hotel-detail?id=110' },
 ];
 
 // Hero background photos that auto-change every 3 seconds
@@ -64,6 +99,9 @@ function SnowfallEffect() {
 }
 
 export default function Home() {
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [weather, setWeather] = useState(null);
@@ -75,6 +113,59 @@ export default function Home() {
   const [subscribing, setSubscribing] = useState(false);
 
   const infiniteSponsors = [...SPONSORS, ...SPONSORS];
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  const searchResults = trimmedQuery
+    ? SITE_SEARCH_ITEMS.filter(
+        (item) =>
+          item.title.toLowerCase().includes(trimmedQuery) ||
+          item.category.toLowerCase().includes(trimmedQuery)
+      )
+    : [];
+
+  const goToMatchedRoute = (rawText) => {
+    const q = rawText.trim().toLowerCase();
+    if (!q) {
+      navigate('/explore');
+      return;
+    }
+
+    if (q === 'kandy') {
+      navigate('/place?place=kandy');
+      return;
+    }
+    if (q === 'hotels' || q === 'hotel') {
+      navigate('/hotels');
+      return;
+    }
+    if (q === 'planner' || q === 'trip planner') {
+      navigate('/planner');
+      return;
+    }
+    if (q === 'map') {
+      navigate('/map');
+      return;
+    }
+
+    const exactMatch = SITE_SEARCH_ITEMS.find((item) => item.title.toLowerCase() === q);
+    if (exactMatch) {
+      navigate(exactMatch.route);
+      return;
+    }
+
+    if (searchResults.length > 0) {
+      navigate(searchResults[0].route);
+      return;
+    }
+
+    navigate(`/explore?q=${encodeURIComponent(rawText.trim())}`);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    goToMatchedRoute(searchQuery);
+  };
 
   // Auto-change hero background every 3 seconds
   useEffect(() => {
@@ -289,15 +380,43 @@ export default function Home() {
         <form
           className="search-pill"
           style={{ zIndex: 2 }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            window.location.href = '/explore';
-          }}
+          onSubmit={handleSearchSubmit}
         >
           <i className="fa-solid fa-location-dot"></i>
-          <input type="text" name="q" placeholder="Where do you want to go?" data-i18n="search_placeholder" />
+          <input
+            type="text"
+            name="q"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Where do you want to go?"
+            data-i18n="search_placeholder"
+            autoComplete="off"
+          />
           <button type="submit"><i className="fa-solid fa-magnifying-glass"></i></button>
         </form>
+
+        {trimmedQuery !== '' && (
+          <div className="search-live-indicator">
+            <span className="search-live-status">
+              {searchResults.length > 0
+                ? `${searchResults.length} match${searchResults.length === 1 ? '' : 'es'} — click or press Enter to go`
+                : `Press Enter to search "${searchQuery.trim()}" in Explore`}
+            </span>
+            {searchResults.slice(0, 5).map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                className="search-live-chip"
+                onClick={() => {
+                  setSearchQuery(item.title);
+                  navigate(item.route);
+                }}
+              >
+                {item.title} <small>({item.category})</small>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Main Content */}

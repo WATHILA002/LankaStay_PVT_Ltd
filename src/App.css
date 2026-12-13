@@ -109,7 +109,7 @@ button {
 }
 
 .app.dark-mode .search-pill {
-  background: black !important;
+  background: var(--d-surface) !important;
   color: #ffffff !important;
 }
 
@@ -7437,6 +7437,8 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
     grid-column: 1 / -1 !important;
   }
 }
+
+
 
 .snow-container {
   position: fixed;
