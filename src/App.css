@@ -1074,9 +1074,9 @@ button {
 }
 
 .dark-mode .pill {
-  background: #2a2a2a;
+  background: var(--d-surface) !important;
   color: #f0f0f0;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: var(--d-surface);
 }
 
 .dark-mode .modal-content {
@@ -6936,6 +6936,7 @@ body.dark .forecast-pills .pill,
 [data-theme="dark"] .forecast-pills .pill {
   border: none;
   outline: none;
+  background: var(--d-surface) !important;
 }
 
 @media (min-width: 1024px) {
@@ -7673,4 +7674,5 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
+  background: var(--d-surface) !important;
 }
