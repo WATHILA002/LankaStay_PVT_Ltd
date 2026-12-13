@@ -1,9 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../SupabaseClient';
 import { getOsrmTravelMatrix, formatDriveTime, formatRoadKm } from '../utils/osrmMatrix';
 import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
+
+const USD_TO_LKR = 300;
+const CURRENCY_STORAGE_KEY = 'lankaStayCurrency';
+
+function readInitialCurrency() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.__LANKA_STAY_CURRENCY__ === 'USD' || window.__LANKA_STAY_CURRENCY__ === 'LKR') {
+        return window.__LANKA_STAY_CURRENCY__;
+      }
+      const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved === 'USD' || saved === 'LKR') {
+        return saved;
+      }
+    }
+  } catch (_) {}
+  return 'LKR';
+}
+
+function formatTripMoney(usdAmount, currency = 'LKR') {
+  const num = Number(usdAmount);
+  if (Number.isNaN(num)) return currency === 'LKR' ? 'LKR 0' : '$0';
+  if (currency === 'LKR') {
+    return `LKR ${Math.round(num * USD_TO_LKR).toLocaleString('en-LK')}`;
+  }
+  return `$${Math.round(num).toLocaleString()}`;
+}
 
 const DESTINATIONS = [
   { name: "Adam's Peak (Sri Pada)", durationHours: 8.5, effort: 'high' },
@@ -448,6 +475,63 @@ function getEventsInRange(start, end) {
 export default function Planner() {
   const [step, setStep] = useState(1);
   const [sixMode, setSixMode] = useState('summary');
+  const [currency, setCurrency] = useState(readInitialCurrency);
+
+  useEffect(() => {
+    const syncFromNavbar = (nextVal) => {
+      if (nextVal === 'USD' || nextVal === 'LKR') {
+        setCurrency(nextVal);
+      } else {
+        setCurrency(readInitialCurrency());
+      }
+    };
+
+    const handleStorage = (e) => {
+      if (!e || e.key === CURRENCY_STORAGE_KEY || e.key === null) {
+        syncFromNavbar(e?.newValue);
+      }
+    };
+
+    const handleCurrencyEvent = (e) => {
+      syncFromNavbar(e?.detail?.currency || e?.detail);
+    };
+
+    const handleDocClick = (e) => {
+      const btn = e.target?.closest?.('.sys-curr-btn');
+      if (btn) {
+        const label = (btn.textContent || '').trim().toUpperCase();
+        if (label === 'USD' || label === 'LKR') {
+          syncFromNavbar(label);
+        } else {
+          setTimeout(() => syncFromNavbar(), 0);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('currencyChange', handleCurrencyEvent);
+    window.addEventListener('lankastay:currency', handleCurrencyEvent);
+    document.addEventListener('click', handleDocClick);
+
+    const interval = setInterval(() => {
+      const btn = document.querySelector('.sys-curr-btn');
+      const btnText = (btn?.textContent || '').trim().toUpperCase();
+      if (btnText === 'USD' || btnText === 'LKR') {
+        setCurrency((prev) => (prev !== btnText ? btnText : prev));
+      } else {
+        const latest = readInitialCurrency();
+        setCurrency((prev) => (prev !== latest ? latest : prev));
+      }
+    }, 300);
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('currencyChange', handleCurrencyEvent);
+      window.removeEventListener('lankastay:currency', handleCurrencyEvent);
+      document.removeEventListener('click', handleDocClick);
+      clearInterval(interval);
+    };
+  }, []);
 
   const [state, setState] = useState({
     style: '', who: '', type: '', name: '', email: '', phone: '', country: '+94',
@@ -1364,12 +1448,12 @@ export default function Planner() {
 
             <div className="plan-section">
               <h3 className="plan-card-title" data-i18n="estimated_budget">Estimated Budget</h3>
-              <p className="plan-budget-val">${state.budget} <small>per person</small></p>
+              <p className="plan-budget-val">{formatTripMoney(state.budget, currency)} <small>per person</small></p>
               <input type="range" min="500" max="8000" step="100" value={state.budget} onChange={(e) => setState({ ...state, budget: Number(e.target.value) })} />
               <div className="plan-range-labels">
-                <span data-i18n="under_500">Under $500</span>
+                <span data-i18n="under_500">Under {formatTripMoney(500, currency)}</span>
                 <span data-i18n="approximate_budget">Approximate Budget</span>
-                <span data-i18n="above_8000">Above $8000</span>
+                <span data-i18n="above_8000">Above {formatTripMoney(8000, currency)}</span>
               </div>
             </div>
 
@@ -1452,7 +1536,7 @@ export default function Planner() {
                 <div><b>Destinations</b><span>{state.dests.join(', ')}</span></div>
                 <div><b>Dates</b><span>{fmt(state.start)} – {fmt(state.end)}</span></div>
                 <div><b>Group</b><span>{state.adults} adult{state.adults > 1 ? 's' : ''}{state.children ? `, ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}</span></div>
-                <div><b>Budget</b><span>${state.budget} · {state.tier}</span></div>
+                <div><b>Budget</b><span>{formatTripMoney(state.budget, currency)} · {state.tier}</span></div>
                 <div><b>Stay</b><span>{state.stays.join(', ') || 'Any'}</span></div>
                 <div><b>Activities</b><span>{state.acts.join(', ') || 'Any'}</span></div>
               </div>
@@ -1487,8 +1571,8 @@ export default function Planner() {
               </div>
 
               <div className="plan-stats">
-                <div className="plan-stat"><small data-i18n="predicted_cost">Predicted cost</small><b>${Math.round(prediction.predicted_cost_usd_per_person).toLocaleString()}</b><span>per person</span></div>
-                <div className="plan-stat"><small data-i18n="group_total">Group total</small><b>${Math.round(prediction.total_cost_usd).toLocaleString()}</b><span>all travellers</span></div>
+                <div className="plan-stat"><small data-i18n="predicted_cost">Predicted cost</small><b>{formatTripMoney(prediction.predicted_cost_usd_per_person, currency)}</b><span>per person</span></div>
+                <div className="plan-stat"><small data-i18n="group_total">Group total</small><b>{formatTripMoney(prediction.total_cost_usd, currency)}</b><span>all travellers</span></div>
                 <div className="plan-stat"><small data-i18n="best_season">Best season</small><b>{prediction.best_season}</b><span>{prediction.weather}</span></div>
                 <div className="plan-stat">
                   <small data-i18n="road_travel">Road travel</small>
@@ -1555,7 +1639,7 @@ export default function Planner() {
                         <b>{item.activity} · {item.placeName}</b>
                         <div style={{ fontSize: '0.85em', opacity: 0.9 }}>
                           Near <b>{item.fromPlace}</b> · Road time: <b>{item.roadTimeText}</b>
-                          {item.roadKmText ? ` (${item.roadKmText})` : ''} · Ticket: <b>{item.ticketUsd > 0 ? `$${item.ticketUsd}` : 'Free'}</b>
+                          {item.roadKmText ? ` (${item.roadKmText})` : ''} · Ticket: <b>{item.ticketUsd > 0 ? formatTripMoney(item.ticketUsd, currency) : 'Free'}</b>
                         </div>
                         <p>{item.ticketNote}</p>
                       </li>
@@ -1570,7 +1654,7 @@ export default function Planner() {
                   {prediction.hotels.map((h, i) => (
                     <div key={i} className="plan-hotel">
                       <div><b>{h.name}</b><small>{h.location}</small></div>
-                      <span className="hp">${h.price_per_night_usd} / night</span>
+                      <span className="hp">{formatTripMoney(h.price_per_night_usd, currency)} / night</span>
                     </div>
                   ))}
                 </div>
