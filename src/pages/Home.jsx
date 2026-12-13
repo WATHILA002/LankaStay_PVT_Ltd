@@ -6,6 +6,7 @@ import GalleryCarousel from '../components/GalleryCarousel';
 import { supabase } from '../SupabaseClient';
 import { assetUrl } from '../utils/assetUrl';
 import { sendLankaStayEmail } from '../utils/sendEmail';
+import ChristmasCountdown from '../components/ChristmasCountdown';
 
 const SPONSORS = [
   { code: 'PM', name: 'PICK ME', hub: 'Sri Lanka(LK)' },
@@ -326,6 +327,9 @@ export default function Home() {
         </div>
         <br /><br />
 
+        <ChristmasCountdown label="TIME REMAINING" />
+        <br /><br />
+
         {/* Live Weather Widget */}
         <div className="weather-compact-card">
           <div className="weather-col left">
@@ -338,6 +342,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+
 
           <div className="weather-divider"></div>
 

@@ -550,6 +550,7 @@ button {
   }
 }
 
+
 /* Home Hero */
 .hero {
   position: relative;
@@ -7476,4 +7477,200 @@ section > h3 + div > a[href*="place-detail"] > div > div:last-child {
   100% {
     transform: translate3d(-18px, 105vh, 0);
   }
+}
+
+.xmas-countdown-wrap {
+  --maroon-deep: #5c1120;
+  --maroon-rich: #7a172b;
+  --maroon-soft: #962239;
+  --cream-white: #ffffff;
+  --off-white: #fdf8f9;
+  --border-maroon: rgba(122, 23, 43, 0.16);
+  --shadow-maroon: 0 10px 24px rgba(92, 17, 32, 0.22);
+
+  background: var(--cream-white);
+  border: 1px solid var(--border-maroon);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(92, 17, 32, 0.08);
+}
+
+.xmas-countdown-eyebrow {
+  margin: 0 0 20px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--maroon-rich);
+}
+
+.xmas-countdown-grid {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: nowrap;
+}
+
+.xmas-countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.xmas-countdown-tile {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, var(--maroon-soft) 0%, var(--maroon-rich) 55%, var(--maroon-deep) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--shadow-maroon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.xmas-countdown-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(92, 17, 32, 0.28);
+}
+
+.xmas-countdown-number {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cream-white);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.xmas-countdown-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--maroon-deep);
+}
+
+/* Optional compatibility when LankaStay dark mode is active */
+.dark-mode .xmas-countdown-wrap,
+.app.dark-mode .xmas-countdown-wrap {
+  background: #241016;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dark-mode .xmas-countdown-eyebrow,
+.app.dark-mode .xmas-countdown-eyebrow,
+.dark-mode .xmas-countdown-label,
+.app.dark-mode .xmas-countdown-label {
+  color: #f8e7eb;
+}
+
+/* Tablet & Mobile Responsive Styles */
+@media (max-width: 640px) {
+  .xmas-countdown-wrap {
+    padding: 20px 12px;
+    border-radius: 14px;
+  }
+
+  .xmas-countdown-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    margin-bottom: 14px;
+  }
+
+  .xmas-countdown-grid {
+    gap: 10px;
+  }
+
+  .xmas-countdown-tile {
+    width: 66px;
+    height: 66px;
+    border-radius: 11px;
+  }
+
+  .xmas-countdown-number {
+    font-size: 1.55rem;
+  }
+
+  .xmas-countdown-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Very small mobile screens (e.g. 360px width) */
+@media (max-width: 380px) {
+  .xmas-countdown-grid {
+    gap: 7px;
+  }
+
+  .xmas-countdown-tile {
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+  }
+
+  .xmas-countdown-number {
+    font-size: 1.35rem;
+  }
+
+  .xmas-countdown-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+.dark-mode .xmas-countdown-wrap,
+.app.dark-mode .xmas-countdown-wrap,
+[data-theme="dark"] .xmas-countdown-wrap {
+  background: var(--d-surface);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.dark-mode .xmas-countdown-eyebrow,
+.app.dark-mode .xmas-countdown-eyebrow,
+[data-theme="dark"] .xmas-countdown-eyebrow {
+  color: #ffffff;
+}
+
+.dark-mode .xmas-countdown-tile,
+.app.dark-mode .xmas-countdown-tile,
+[data-theme="dark"] .xmas-countdown-tile {
+  background: linear-gradient(160deg, #ef4444 0%, #c82333 55%, #8f1622 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.dark-mode .xmas-countdown-tile:hover,
+.app.dark-mode .xmas-countdown-tile:hover,
+[data-theme="dark"] .xmas-countdown-tile:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dark-mode .xmas-countdown-number,
+.app.dark-mode .xmas-countdown-number,
+[data-theme="dark"] .xmas-countdown-number {
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.dark-mode .xmas-countdown-label,
+.app.dark-mode .xmas-countdown-label,
+[data-theme="dark"] .xmas-countdown-label {
+  color: #f3e8ea;
+}
+
+.forecast-pills .pill,
+.dark-mode .forecast-pills .pill,
+.app.dark-mode .forecast-pills .pill,
+[data-theme="dark"] .forecast-pills .pill {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
