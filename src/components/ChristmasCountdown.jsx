@@ -27,7 +27,7 @@ function calculateTimeLeft(targetDate) {
   };
 }
 
-export default function ChristmasCountdown({ label = 'TIME REMAINING' }) {
+export default function ChristmasCountdown({ label = 'X-MAS TIME REMAINING' }) {
   const [targetDate, setTargetDate] = useState(getNextChristmasTarget);
   const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(targetDate));
 

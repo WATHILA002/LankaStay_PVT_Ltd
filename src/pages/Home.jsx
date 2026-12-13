@@ -327,7 +327,7 @@ export default function Home() {
         </div>
         <br /><br />
 
-        <ChristmasCountdown label="TIME REMAINING" />
+        <ChristmasCountdown label="X-MAS TIME REMAINING" />
         <br /><br />
 
         {/* Live Weather Widget */}
