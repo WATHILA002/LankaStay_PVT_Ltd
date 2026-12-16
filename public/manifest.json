@@ -1,0 +1,23 @@
+{
+  "name": "Lanka Stay - Sri Lanka Travel & Hotels",
+  "short_name": "Lanka Stay",
+  "description": "Tailor-made Sri Lanka travel planner, destinations, and hotel stays.",
+  "start_url": "/LankaStay_PVT_Ltd/",
+  "scope": "/LankaStay_PVT_Ltd/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/LankaStay_PVT_Ltd/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/LankaStay_PVT_Ltd/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
