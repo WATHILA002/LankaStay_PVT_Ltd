@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wathila002.github.io/LankaStay_PVT_Ltd/sitemap.xml
