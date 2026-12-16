@@ -2880,9 +2880,6 @@ export default function Map() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }

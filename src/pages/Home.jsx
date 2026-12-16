@@ -1042,9 +1042,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }

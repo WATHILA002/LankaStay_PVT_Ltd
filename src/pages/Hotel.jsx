@@ -5,7 +5,7 @@ import { assetUrl } from '../utils/assetUrl';
 import emailjs from '@emailjs/browser';
 import { sendLankaStayEmail } from '../utils/sendEmail';
 
-const USD_RATE = 1 / 300; // Update to your current LKR-to-USD rate if needed
+const USD_RATE = 1 / 300; 
 
 function getSavedCurrency() {
   const saved = (localStorage.getItem('lankastay_currency') || 'LKR').toUpperCase();
@@ -782,9 +782,6 @@ export default function Hotel() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }

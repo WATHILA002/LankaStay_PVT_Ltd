@@ -869,9 +869,6 @@ export default function PlaceDetail() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }

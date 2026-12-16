@@ -2064,9 +2064,6 @@ export default function Planner() {
           </div>
         </div>
       </footer>
-      <br></br>
-      <br></br>
-      <br></br>
     </main>
   );
 }
